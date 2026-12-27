@@ -4,6 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>أكاديمية حضانة رياض الجنة</title>
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#1c1b18">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="رياض الجنة">
+  <link rel="apple-touch-icon" href="./1798406965016.jpg">
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
   <style>
@@ -419,8 +425,7 @@
       saveEmployees(emps);
       document.getElementById('loginCode').value = pendingRegData.code;
       closeRegisterModal();
-      alert(`تم تسجيل ${pendingRegData.name} بنجاح!
-الكود الوظيفي: ${pendingRegData.code}`);
+      alert(`تم تسجيل ${pendingRegData.name} بنجاح!\nالكود الوظيفي: ${pendingRegData.code}`);
     }
 
     function punchAttendance(type) {
@@ -466,6 +471,14 @@
       li.innerHTML = `<div class="flex justify-between font-bold"><span>${type}</span><span class="text-amber-300">قيد المراجعة</span></div><div class="text-stone-400 mt-1">${date} — ${reason}</div>`;
       list.prepend(li);
       document.getElementById('leaveReason').value = '';
+    }
+  </script>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
     }
   </script>
 </body>
