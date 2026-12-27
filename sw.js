@@ -2,7 +2,9 @@ const CACHE_NAME = 'riyad-aljannah-v1';
 const ASSETS = [
   './',
   './index.html',
-  './manifest.json'
+  './manifest.json',
+  './1798406965016.jpg',
+  './1798406976318.jpg'
 ];
 
 self.addEventListener('install', (event) => {
