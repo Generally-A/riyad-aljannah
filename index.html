@@ -13,33 +13,55 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
   <style>
-    body { font-family: 'Cairo', sans-serif; background-color: #121210; color: #f5f2eb; }
-    .gold-border { border-color: rgba(214, 199, 178, 0.25); }
+    body {
+      font-family: 'Cairo', sans-serif;
+      background-color: #0c0c0a;
+      color: #f5f2eb;
+    }
+    .glass-card {
+      background: rgba(28, 27, 24, 0.85);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(214, 199, 178, 0.18);
+    }
+    .gold-border { border-color: rgba(214, 199, 178, 0.18); }
     .gold-text { color: #d6c7b2; }
-    .card-bg { background-color: #1c1b18; }
-    .card-hover:hover { background-color: #25231e; }
+    .card-bg { background-color: #161513; }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .float-slow { animation: floatSlow 4.5s ease-in-out infinite; }
+    @keyframes scan {
+      0% { top: 4%; }
+      50% { top: 94%; }
+      100% { top: 4%; }
+    }
     .scan-line {
       position: absolute;
-      left: 0; right: 0;
-      height: 3px;
-      background: linear-gradient(90deg, transparent, #22c55e, transparent);
-      animation: scan 2s linear infinite;
-    }
-    @keyframes scan {
-      0% { top: 0%; }
-      50% { top: 98%; }
-      100% { top: 0%; }
+      left: 8%;
+      right: 8%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #34d399, transparent);
+      animation: scan 2s ease-in-out infinite;
     }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
   <!-- Login View -->
-  <div id="loginView" class="flex-1 flex items-center justify-center p-4">
-    <div class="w-full max-w-md card-bg border gold-border rounded-3xl p-6 shadow-2xl">
+  <div id="loginView" class="flex-1 flex items-center justify-center p-4 relative overflow-hidden">
+    <div class="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-emerald-900/20 blur-3xl"></div>
+    <div class="pointer-events-none absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-amber-900/15 blur-3xl"></div>
+
+    <div class="relative w-full max-w-md glass-card rounded-3xl p-6 shadow-2xl">
       <div class="flex flex-col items-center mb-6">
-        <div class="w-24 h-24 rounded-full bg-black/60 border border-emerald-500/30 flex items-center justify-center mb-3 p-2">
-          <!-- Custom SVG Logo for Riyad Al-Jannah Nursery -->
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-950/70 border border-emerald-700/40 text-[11px] text-emerald-300 mb-4">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+          بوابة الموظفات الرسمية • تحقق بيومتري
+        </span>
+
+        <div class="float-slow w-24 h-24 rounded-full bg-stone-950 border border-emerald-500/30 flex items-center justify-center mb-3 p-2 shadow-lg">
           <svg viewBox="0 0 120 120" class="w-full h-full">
             <path d="M20 95 Q40 85 60 95 Q80 85 100 95" fill="none" stroke="#6b7280" stroke-width="3" stroke-linecap="round"/>
             <path d="M25 90 Q42 82 60 90 Q78 82 95 90" fill="none" stroke="#4b5563" stroke-width="2" stroke-linecap="round"/>
@@ -57,50 +79,55 @@
             <circle cx="78" cy="52" r="5" fill="#fb923c"/>
           </svg>
         </div>
-        <h1 class="text-xl font-extrabold text-cyan-400">حضانة رياض الجنة</h1>
-        <p class="text-xs gold-text mt-1">منصة تدريب الموظفين والحضور — للمصرّح لهم فقط</p>
+
+        <h1 class="text-xl font-extrabold text-stone-100">حضانة رياض الجنة</h1>
+        <p class="text-xs gold-text mt-1">منصة التدريب والحضور والانصراف — للمصرّح لهم فقط</p>
       </div>
 
-      <h2 class="text-center text-lg font-bold mb-1">تسجيل دخول الموظفة</h2>
+      <h2 class="text-center text-base font-bold mb-1">تسجيل دخول الموظفة</h2>
       <p class="text-center text-xs text-stone-400 mb-5">أدخلي الكود الوظيفي المكون من 4 أرقام للوصول إلى حسابك</p>
 
-      <div class="space-y-4">
+      <div class="space-y-3.5">
         <div>
           <label class="block text-xs text-stone-300 mb-1.5">الكود الوظيفي (4 أرقام)</label>
-          <input id="loginCode" type="text" maxlength="4" placeholder="مثال: 1886"
-            class="w-full bg-stone-900 border gold-border rounded-xl px-4 py-3 text-center text-lg tracking-widest font-bold text-white focus:outline-none focus:border-amber-500" />
+          <input id="loginCode" type="text" maxlength="4" inputmode="numeric" placeholder="مثال: 1886"
+            class="w-full bg-stone-950/90 border gold-border rounded-xl px-4 py-3 text-center text-lg tracking-widest font-bold text-white focus:outline-none focus:border-emerald-500 transition" />
         </div>
-        <div id="loginError" class="hidden text-xs text-red-400 bg-red-950/50 border border-red-800/50 rounded-lg p-2.5 text-center"></div>
-        <button onclick="handleLogin()" class="w-full bg-emerald-700 hover:bg-emerald-600 text-white font-bold py-3 rounded-xl transition shadow-lg">
+        <div id="loginError" class="hidden text-xs text-red-400 bg-red-950/40 border border-red-800/40 rounded-lg p-2.5 text-center"></div>
+        <button onclick="handleLogin()" class="w-full bg-emerald-700 hover:bg-emerald-600 text-white font-bold py-3 rounded-xl transition">
           متابعة ←
         </button>
-        <button onclick="openRegisterModal()" class="w-full bg-stone-800 hover:bg-stone-700 border gold-border text-amber-200 font-semibold py-2.5 rounded-xl text-sm transition">
-          + تسجيل موظفة جديدة (بصمة الوجه المرجعية)
+        <button onclick="openRegisterModal()" class="w-full bg-stone-800/90 hover:bg-stone-700 border gold-border text-stone-200 font-semibold py-2.5 rounded-xl text-sm transition">
+          + تسجيل موظفة جديدة (بصمة الوجه)
         </button>
-        <p class="text-[11px] text-center text-stone-500">أكواد تجريبية: معلمة <span class="text-stone-300 font-mono">1886</span> | مشرفة <span class="text-stone-300 font-mono">9999</span></p>
+        <div class="flex items-center justify-center gap-2 pt-1 text-[11px] text-stone-500">
+          <span>أكواد تجريبية:</span>
+          <button onclick="quickFill('1886')" class="px-2 py-0.5 rounded bg-stone-900 border gold-border text-stone-300 font-mono">1886</button>
+          <button onclick="quickFill('9999')" class="px-2 py-0.5 rounded bg-stone-900 border gold-border text-stone-300 font-mono">9999</button>
+        </div>
       </div>
     </div>
   </div>
 
   <!-- Register New Employee Modal -->
-  <div id="registerModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto">
+  <div id="registerModal" class="hidden fixed inset-0 bg-black/85 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto">
     <div class="w-full max-w-md card-bg border gold-border rounded-3xl p-6 shadow-2xl my-auto">
       <div class="flex items-center justify-between mb-4">
-        <h3 class="text-lg font-bold text-amber-200">تسجيل موظفة جديدة</h3>
-        <button onclick="closeRegisterModal()" class="text-stone-400 hover:text-white text-xl">✕</button>
+        <h3 class="text-base font-bold text-stone-100">تسجيل موظفة جديدة</h3>
+        <button onclick="closeRegisterModal()" class="text-stone-400 hover:text-white text-xl leading-none">✕</button>
       </div>
 
-      <!-- Step 1: Details -->
+      <!-- Step 1 -->
       <div id="regStep1" class="space-y-3">
         <p class="text-xs text-stone-400 mb-2">الخطوة 1 من 2: أدخلي بياناتك واختاري كوداً وظيفياً خاصاً بكِ</p>
         <div>
           <label class="block text-xs text-stone-300 mb-1">الاسم الكامل</label>
           <input id="regName" type="text" placeholder="مثال: سارة أحمد محمد"
-            class="w-full bg-stone-900 border gold-border rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500" />
+            class="w-full bg-stone-950 border gold-border rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500" />
         </div>
         <div>
           <label class="block text-xs text-stone-300 mb-1">المسمى الوظيفي</label>
-          <select id="regRole" class="w-full bg-stone-900 border gold-border rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500">
+          <select id="regRole" class="w-full bg-stone-950 border gold-border rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
             <option value="إداري">إداري</option>
             <option value="المشرفين">المشرفين</option>
             <option value="المدرسين" selected>المدرسين</option>
@@ -110,40 +137,40 @@
         <div>
           <label class="block text-xs text-stone-300 mb-1">الفرع / القسم</label>
           <input id="regBranch" type="text" value="الفرع الرئيسي - رياض الجنة"
-            class="w-full bg-stone-900 border gold-border rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500" />
+            class="w-full bg-stone-950 border gold-border rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500" />
         </div>
         <div>
           <label class="block text-xs text-stone-300 mb-1">الكود الوظيفي الخاص (4 أرقام)</label>
-          <input id="regCode" type="text" maxlength="4" placeholder="مثال: 4521"
-            class="w-full bg-stone-900 border gold-border rounded-xl px-3 py-2.5 text-center tracking-widest font-bold text-white focus:outline-none focus:border-amber-500" />
+          <input id="regCode" type="text" maxlength="4" inputmode="numeric" placeholder="مثال: 4521"
+            class="w-full bg-stone-950 border gold-border rounded-xl px-3 py-2.5 text-center tracking-widest font-bold text-white focus:outline-none focus:border-emerald-500" />
         </div>
-        <div id="regError" class="hidden text-xs text-red-400 bg-red-950/50 border border-red-800/50 rounded-lg p-2 text-center"></div>
+        <div id="regError" class="hidden text-xs text-red-400 bg-red-950/40 border border-red-800/40 rounded-lg p-2 text-center"></div>
         <button onclick="goToFaceEnrollment()" class="w-full bg-emerald-700 hover:bg-emerald-600 text-white font-bold py-2.5 rounded-xl mt-2">
           التالي: تسجيل بصمة الوجه المرجعية ←
         </button>
       </div>
 
-      <!-- Step 2: 3-Angle Face Enrollment -->
+      <!-- Step 2 -->
       <div id="regStep2" class="hidden space-y-4">
-        <p class="text-xs text-stone-400">الخطوة 2 من 2: التقطي بصمة الوجه المرجعية من 3 زوايا</p>
-        <div class="relative w-full h-52 bg-black rounded-2xl overflow-hidden border border-emerald-500/40 flex items-center justify-center">
+        <p class="text-xs text-stone-400">الخطوة 2 من 2: التقطي بصمة الوجه المرجعية من 3 زوايا ثم اربطي بصمة الجهاز</p>
+        <div class="relative w-full h-52 bg-stone-950 rounded-2xl overflow-hidden border border-stone-800 flex items-center justify-center">
           <video id="enrollVideo" autoplay playsinline muted class="w-full h-full object-cover hidden"></video>
           <div id="enrollSim" class="text-center p-4">
-            <div class="w-20 h-20 mx-auto rounded-full border-2 border-dashed border-emerald-400 flex items-center justify-center text-3xl mb-2">👤</div>
-            <p class="text-xs text-emerald-300" id="enrollAngleLabel">انظري مباشرة إلى الكاميرا (الأمام)</p>
+            <div class="w-16 h-16 mx-auto rounded-full border border-dashed border-stone-600 flex items-center justify-center text-2xl mb-2">👤</div>
+            <p class="text-xs text-stone-300" id="enrollAngleLabel">انظري مباشرة إلى الكاميرا (الأمام)</p>
           </div>
           <div class="scan-line"></div>
         </div>
         <div class="grid grid-cols-3 gap-2 text-center text-[11px]">
-          <div id="badgeFront" class="p-2 rounded-lg bg-stone-800 border border-stone-700">الأمام<br><span class="text-stone-500">في الانتظار</span></div>
-          <div id="badgeRight" class="p-2 rounded-lg bg-stone-800 border border-stone-700">اليمين<br><span class="text-stone-500">في الانتظار</span></div>
-          <div id="badgeLeft" class="p-2 rounded-lg bg-stone-800 border border-stone-700">اليسار<br><span class="text-stone-500">في الانتظار</span></div>
+          <div id="badgeFront" class="p-2 rounded-lg bg-stone-900 border border-stone-800">الأمام<br><span class="text-stone-500">في الانتظار</span></div>
+          <div id="badgeRight" class="p-2 rounded-lg bg-stone-900 border border-stone-800">اليمين<br><span class="text-stone-500">في الانتظار</span></div>
+          <div id="badgeLeft" class="p-2 rounded-lg bg-stone-900 border border-stone-800">اليسار<br><span class="text-stone-500">في الانتظار</span></div>
         </div>
-        <button id="captureAngleBtn" onclick="captureNextAngle()" class="w-full bg-amber-600 hover:bg-amber-500 text-white font-bold py-2.5 rounded-xl">
+        <button id="captureAngleBtn" onclick="captureNextAngle()" class="w-full bg-stone-700 hover:bg-stone-600 text-white font-bold py-2.5 rounded-xl text-sm">
           التقاط الزاوية الحالية
         </button>
-        <button onclick="finishRegistration()" id="finishRegBtn" class="hidden w-full bg-emerald-700 hover:bg-emerald-600 text-white font-bold py-2.5 rounded-xl">
-          حفظ البيانات وتفعيل الحساب ✓
+        <button onclick="finishRegistration()" id="finishRegBtn" class="hidden w-full bg-emerald-700 hover:bg-emerald-600 text-white font-bold py-2.5 rounded-xl text-sm">
+          ربط البصمة وتفعيل الحساب ✓
         </button>
       </div>
     </div>
@@ -151,88 +178,127 @@
 
   <!-- Main App Shell -->
   <div id="appShell" class="hidden flex-1 flex flex-col max-w-md w-full mx-auto pb-8">
-    <!-- Top Bar -->
-    <header class="p-4 flex items-center justify-between border-b gold-border bg-stone-950/70 sticky top-0 z-30 backdrop-blur">
+    <header class="p-4 flex items-center justify-between border-b gold-border bg-stone-950/85 sticky top-0 z-30 backdrop-blur">
       <div>
         <p id="headerName" class="font-bold text-sm text-white"></p>
         <p id="headerMeta" class="text-[11px] gold-text"></p>
       </div>
       <div class="flex gap-2">
-        <button onclick="switchTab('profile')" class="px-3 py-1.5 rounded-xl bg-stone-800 border gold-border text-xs font-semibold">ملفي</button>
-        <button onclick="toggleMenu()" class="px-3 py-1.5 rounded-xl bg-stone-800 border gold-border text-xs font-semibold">القائمة</button>
+        <button onclick="switchTab('profile')" class="px-3 py-1.5 rounded-xl bg-stone-900 border gold-border text-xs font-semibold">ملفي</button>
+        <button onclick="toggleMenu()" class="px-3 py-1.5 rounded-xl bg-stone-900 border gold-border text-xs font-semibold">القائمة</button>
       </div>
     </header>
 
-    <!-- Dropdown Menu -->
     <div id="sideMenu" class="hidden mx-4 mt-2 card-bg border gold-border rounded-2xl p-2 space-y-1 shadow-xl z-40">
       <button onclick="switchTab('home')" class="w-full text-right px-3 py-2 rounded-xl hover:bg-stone-800 text-sm">🏠 الرئيسية</button>
-      <button onclick="switchTab('attendance')" class="w-full text-right px-3 py-2 rounded-xl hover:bg-stone-800 text-sm">📍 تسجيل الدوام (Face ID)</button>
+      <button onclick="switchTab('attendance')" class="w-full text-right px-3 py-2 rounded-xl hover:bg-stone-800 text-sm">📍 تسجيل الدوام</button>
       <button onclick="switchTab('leaves')" class="w-full text-right px-3 py-2 rounded-xl hover:bg-stone-800 text-sm">🏖 طلب إجازة</button>
       <button onclick="switchTab('profile')" class="w-full text-right px-3 py-2 rounded-xl hover:bg-stone-800 text-sm">🏆 نقاطي وشهاداتي</button>
-      <button onclick="logout()" class="w-full text-right px-3 py-2 rounded-xl hover:bg-red-950/50 text-red-400 text-sm">↩ تسجيل الخروج</button>
+      <button onclick="logout()" class="w-full text-right px-3 py-2 rounded-xl hover:bg-red-950/40 text-red-400 text-sm">↩ تسجيل الخروج</button>
     </div>
 
     <!-- Home Tab -->
     <main id="tab-home" class="p-4 space-y-4">
       <div class="card-bg border gold-border rounded-3xl p-5 text-center">
-        <span class="inline-block px-3 py-1 rounded-full bg-emerald-950/70 border border-emerald-700/50 text-[11px] text-emerald-300 mb-3">
+        <span class="inline-block px-3 py-1 rounded-full bg-stone-900 border gold-border text-[11px] text-emerald-400 mb-3">
           ● منصة التدريب الرسمية لحضانة رياض الجنة
         </span>
-        <h2 class="text-2xl font-extrabold mb-1">أهلاً 👋</h2>
-        <p class="text-lg font-bold text-cyan-400 mb-2">في أكاديمية رياض الجنة</p>
-        <p class="text-xs text-stone-400">طوّري مهاراتك، وتابعي دوامك وجدولك اليومي بكل سهولة.</p>
+        <h2 class="text-xl font-extrabold mb-1">أهلاً 👋</h2>
+        <p class="text-base font-bold gold-text mb-2">في أكاديمية رياض الجنة</p>
+        <p class="text-xs text-stone-400">طوّري مهاراتك، وتابعي دوامك واستراحاتك اليومية بكل سهولة.</p>
       </div>
 
       <div class="grid grid-cols-2 gap-3">
-        <button onclick="switchTab('attendance')" class="card-bg card-hover border gold-border rounded-2xl p-4 text-right">
-          <div class="text-2xl mb-2">📍</div>
+        <button onclick="switchTab('attendance')" class="card-bg hover:bg-stone-900 border gold-border rounded-2xl p-4 text-right transition">
+          <div class="text-xl mb-2">📍</div>
           <p class="font-bold text-sm">تسجيل الدوام</p>
-          <p class="text-[11px] text-stone-400">ببصمة الوجه</p>
+          <p class="text-[11px] text-stone-400">بصمة بيومترية إلزامية</p>
         </button>
-        <button onclick="switchTab('leaves')" class="card-bg card-hover border gold-border rounded-2xl p-4 text-right">
-          <div class="text-2xl mb-2">🏖</div>
+        <button onclick="switchTab('leaves')" class="card-bg hover:bg-stone-900 border gold-border rounded-2xl p-4 text-right transition">
+          <div class="text-xl mb-2">🏖</div>
           <p class="font-bold text-sm">طلب إجازة</p>
           <p class="text-[11px] text-stone-400">إدارة الإجازات</p>
         </button>
         <div class="card-bg border gold-border rounded-2xl p-4 text-right">
-          <div class="text-2xl mb-2">🧭</div>
+          <div class="text-xl mb-2">🧭</div>
           <p class="font-bold text-sm">المسارات التدريبية</p>
           <p class="text-[11px] text-stone-400">12 مسار تربوي</p>
         </div>
         <div class="card-bg border gold-border rounded-2xl p-4 text-right">
-          <div class="text-2xl mb-2">🎯</div>
+          <div class="text-xl mb-2">🎯</div>
           <p class="font-bold text-sm">الاختبارات الشاملة</p>
           <p class="text-[11px] text-stone-400">5 اختبارات</p>
         </div>
       </div>
     </main>
 
-    <!-- Attendance Tab -->
+    <!-- Calm, Minimalist Attendance Tab -->
     <section id="tab-attendance" class="hidden p-4 space-y-4">
-      <div class="card-bg border gold-border rounded-3xl p-5 text-center space-y-3">
-        <h3 class="font-bold text-base">تسجيل الدوام اليومي</h3>
-        <p id="liveTimer" class="text-3xl font-mono font-extrabold text-emerald-400">00:00:00</p>
-        <p id="attStatusText" class="text-xs text-stone-400">لم يتم تسجيل الدخول بعد اليوم</p>
-        <div class="relative w-full h-44 bg-black rounded-2xl overflow-hidden border border-emerald-500/40 flex items-center justify-center">
+      <div class="card-bg border gold-border rounded-3xl p-5 space-y-4">
+        <div class="text-center">
+          <h3 class="font-bold text-sm text-stone-200">تسجيل الدوام اليومي</h3>
+          <p id="liveTimer" class="text-4xl font-mono font-bold text-stone-100 mt-2 tracking-wider">00:00:00</p>
+          <p id="attStatusText" class="text-xs text-stone-400 mt-1">لم يتم تسجيل الدخول بعد اليوم</p>
+        </div>
+
+        <!-- Simple Biometric Camera Frame -->
+        <div class="relative w-full h-44 bg-stone-950 rounded-2xl overflow-hidden border border-stone-800 flex items-center justify-center">
           <video id="attVideo" autoplay playsinline muted class="w-full h-full object-cover hidden"></video>
-          <div id="attSim" class="text-center">
-            <div class="text-4xl mb-1">📷</div>
-            <p class="text-xs text-stone-400">جاهز لمسح بصمة الوجه</p>
+          <canvas id="attCanvas" class="hidden"></canvas>
+          <div id="attSim" class="text-center px-4">
+            <div class="w-14 h-14 mx-auto rounded-full border border-stone-700 flex items-center justify-center text-2xl mb-2">📷</div>
+            <p class="text-xs text-stone-400">جاهز للتحقق من الإضاءة وبصمة الوجه</p>
           </div>
           <div id="attScanLine" class="scan-line hidden"></div>
         </div>
-        <div class="flex gap-2">
-          <button onclick="punchAttendance('in')" class="flex-1 bg-emerald-700 hover:bg-emerald-600 text-white font-bold py-2.5 rounded-xl text-sm">
-            ● بداية الدوام
+
+        <div id="bioAlert" class="hidden text-xs rounded-xl p-2.5 text-center border"></div>
+
+        <!-- Check-in / Check-out -->
+        <div class="grid grid-cols-2 gap-3">
+          <button onclick="requireBiometricAndRun('in')" class="bg-emerald-800 hover:bg-emerald-700 text-stone-100 font-bold py-3 rounded-xl text-sm transition">
+            بداية الدوام
           </button>
-          <button onclick="punchAttendance('out')" class="flex-1 bg-red-800 hover:bg-red-700 text-white font-bold py-2.5 rounded-xl text-sm">
-            ■ نهاية الدوام
+          <button onclick="requireBiometricAndRun('out')" class="bg-stone-800 hover:bg-stone-700 border gold-border text-stone-200 font-bold py-3 rounded-xl text-sm transition">
+            نهاية الدوام
           </button>
+        </div>
+
+        <!-- Official Breaks -->
+        <div class="pt-3 border-t border-stone-800 space-y-2.5">
+          <div class="flex items-center justify-between text-xs text-stone-400">
+            <span>الاستراحات الرسمية (بصمة إلزامية)</span>
+            <span class="text-[11px] text-stone-500">توقف العدّاد مؤقتاً</span>
+          </div>
+
+          <div id="breakButtons" class="grid grid-cols-3 gap-2">
+            <button onclick="requireBiometricAndRun('break', 'دورة المياه', 10)" class="p-2.5 rounded-xl bg-stone-900 hover:bg-stone-800 border border-stone-800 text-center transition">
+              <div class="text-xs font-bold text-stone-200">الحمام</div>
+              <div class="text-[11px] text-stone-400 mt-0.5">10 د</div>
+            </button>
+            <button onclick="requireBiometricAndRun('break', 'بريك غداء', 30)" class="p-2.5 rounded-xl bg-stone-900 hover:bg-stone-800 border border-stone-800 text-center transition">
+              <div class="text-xs font-bold text-stone-200">الغداء</div>
+              <div class="text-[11px] text-stone-400 mt-0.5">30 د</div>
+            </button>
+            <button onclick="requireBiometricAndRun('break', 'استراحة صلاة', 15)" class="p-2.5 rounded-xl bg-stone-900 hover:bg-stone-800 border border-stone-800 text-center transition">
+              <div class="text-xs font-bold text-stone-200">الصلاة</div>
+              <div class="text-[11px] text-stone-400 mt-0.5">15 د</div>
+            </button>
+          </div>
+
+          <!-- Active Break Countdown -->
+          <div id="activeBreakBox" class="hidden p-3.5 rounded-2xl bg-stone-900 border border-amber-700/40 text-center space-y-2">
+            <p class="text-xs text-amber-300 font-semibold" id="activeBreakLabel">في استراحة</p>
+            <p class="text-2xl font-mono font-bold text-stone-100" id="breakCountdown">00:00</p>
+            <button onclick="requireBiometricAndRun('endBreak')" class="w-full bg-emerald-800 hover:bg-emerald-700 text-white font-bold py-2 rounded-xl text-xs transition">
+              إنهاء الراحة والعودة للدوام
+            </button>
+          </div>
         </div>
       </div>
 
       <div class="card-bg border gold-border rounded-2xl p-4">
-        <h4 class="font-bold text-sm mb-2">سجل بصمات اليوم</h4>
+        <h4 class="font-bold text-sm mb-2 text-stone-200">سجل بصمات اليوم</h4>
         <ul id="punchLog" class="space-y-1.5 text-xs text-stone-300">
           <li class="text-stone-500">لا توجد بصمات مسجلة بعد.</li>
         </ul>
@@ -243,14 +309,14 @@
     <section id="tab-leaves" class="hidden p-4 space-y-4">
       <div class="card-bg border gold-border rounded-2xl p-4 space-y-3">
         <h3 class="font-bold text-base">تقديم طلب إجازة</h3>
-        <select id="leaveType" class="w-full bg-stone-900 border gold-border rounded-xl px-3 py-2 text-sm">
+        <select id="leaveType" class="w-full bg-stone-950 border gold-border rounded-xl px-3 py-2 text-sm">
           <option>إجازة مرضية</option>
           <option>إجازة طارئة</option>
           <option>إجازة سنوية</option>
         </select>
-        <input id="leaveDate" type="date" class="w-full bg-stone-900 border gold-border rounded-xl px-3 py-2 text-sm" />
-        <textarea id="leaveReason" rows="2" placeholder="سبب الإجازة..." class="w-full bg-stone-900 border gold-border rounded-xl px-3 py-2 text-sm"></textarea>
-        <button onclick="submitLeave()" class="w-full bg-amber-600 hover:bg-amber-500 text-white font-bold py-2.5 rounded-xl text-sm">إرسال الطلب</button>
+        <input id="leaveDate" type="date" class="w-full bg-stone-950 border gold-border rounded-xl px-3 py-2 text-sm" />
+        <textarea id="leaveReason" rows="2" placeholder="سبب الإجازة..." class="w-full bg-stone-950 border gold-border rounded-xl px-3 py-2 text-sm"></textarea>
+        <button onclick="submitLeave()" class="w-full bg-emerald-800 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-sm">إرسال الطلب</button>
       </div>
       <div class="card-bg border gold-border rounded-2xl p-4">
         <h4 class="font-bold text-sm mb-2">طلباتي السابقة</h4>
@@ -269,17 +335,17 @@
             <h3 id="profName" class="text-lg font-bold"></h3>
             <p id="profRole" class="text-xs text-stone-400"></p>
           </div>
-          <div class="px-3 py-2 rounded-2xl bg-stone-800 border gold-border text-center">
+          <div class="px-3 py-2 rounded-2xl bg-stone-900 border gold-border text-center">
             <p class="text-lg font-extrabold text-amber-300">1</p>
             <p class="text-[10px] text-stone-400">مبتدئ</p>
           </div>
         </div>
         <div class="grid grid-cols-2 gap-2 text-xs">
-          <div class="p-2.5 rounded-xl bg-stone-900 border gold-border">الكود الوظيفي: <span id="profCode" class="font-mono font-bold text-cyan-400"></span></div>
-          <div class="p-2.5 rounded-xl bg-stone-900 border gold-border">بصمة الوجه: <span class="text-emerald-400 font-bold">مفعّلة ✓</span></div>
+          <div class="p-2.5 rounded-xl bg-stone-950 border gold-border">الكود الوظيفي: <span id="profCode" class="font-mono font-bold text-stone-200"></span></div>
+          <div class="p-2.5 rounded-xl bg-stone-950 border gold-border">البصمة: <span class="text-emerald-400 font-bold">إلزامية ✓</span></div>
         </div>
       </div>
-      <button onclick="logout()" class="w-full bg-stone-800 hover:bg-red-950/60 border border-red-900/50 text-red-400 font-bold py-3 rounded-2xl text-sm">
+      <button onclick="logout()" class="w-full bg-stone-900 hover:bg-red-950/40 border border-red-900/40 text-red-400 font-bold py-3 rounded-2xl text-sm">
         تسجيل الخروج
       </button>
     </section>
@@ -291,6 +357,20 @@
       '9999': { code: '9999', name: 'فاطمة سالم الشامسي', role: 'المشرفين', branch: 'الإدارة العامة - رياض الجنة', faceEnrolled: true }
     };
 
+    const MIN_BRIGHTNESS = 45;
+    let currentUser = null;
+    let shiftTimerInterval = null;
+    let breakTimerInterval = null;
+    let activeStream = null;
+    let enrollAngleIndex = 0;
+    let pendingRegData = null;
+
+    const angles = [
+      { id: 'badgeFront', label: 'انظري مباشرة إلى الكاميرا (الأمام)' },
+      { id: 'badgeRight', label: 'أديري وجهك قليلاً لليمين' },
+      { id: 'badgeLeft', label: 'أديري وجهك قليلاً لليسار' }
+    ];
+
     function getEmployees() {
       const saved = JSON.parse(localStorage.getItem('riyad_employees') || 'null');
       return saved || { ...defaultEmployees };
@@ -299,16 +379,41 @@
       localStorage.setItem('riyad_employees', JSON.stringify(emps));
     }
 
-    let currentUser = null;
-    let timerInterval = null;
-    let startTime = null;
-    let enrollAngleIndex = 0;
-    const angles = [
-      { id: 'badgeFront', label: 'انظري مباشرة إلى الكاميرا (الأمام)' },
-      { id: 'badgeRight', label: 'أديري وجهك قليلاً لليمين' },
-      { id: 'badgeLeft', label: 'أديري وجهك قليلاً لليسار' }
-    ];
-    let pendingRegData = null;
+    function getShiftKey(code) { return `riyad_shift_${code}`; }
+    function getLogsKey(code) { return `riyad_logs_${code}`; }
+
+    function loadShiftState(code) {
+      return JSON.parse(localStorage.getItem(getShiftKey(code)) || 'null') || {
+        active: false,
+        accumulatedMs: 0,
+        lastResumeAt: null,
+        onBreak: false,
+        breakLabel: '',
+        breakEndAt: null
+      };
+    }
+    function saveShiftState(code, state) {
+      localStorage.setItem(getShiftKey(code), JSON.stringify(state));
+    }
+
+    function formatHMS(ms) {
+      const total = Math.max(0, Math.floor(ms / 1000));
+      const h = String(Math.floor(total / 3600)).padStart(2, '0');
+      const m = String(Math.floor((total % 3600) / 60)).padStart(2, '0');
+      const s = String(total % 60).padStart(2, '0');
+      return `${h}:${m}:${s}`;
+    }
+
+    function formatMS(ms) {
+      const total = Math.max(0, Math.floor(ms / 1000));
+      const m = String(Math.floor(total / 60)).padStart(2, '0');
+      const s = String(total % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function quickFill(code) {
+      document.getElementById('loginCode').value = code;
+    }
 
     function handleLogin() {
       const code = document.getElementById('loginCode').value.trim();
@@ -328,15 +433,19 @@
       document.getElementById('profName').textContent = currentUser.name;
       document.getElementById('profRole').textContent = `${currentUser.role} • ${currentUser.branch}`;
       document.getElementById('profCode').textContent = currentUser.code;
+      renderLogs();
+      syncTimersWithStorage();
       switchTab('home');
     }
 
     function logout() {
       currentUser = null;
+      stopCamera();
+      if (shiftTimerInterval) clearInterval(shiftTimerInterval);
+      if (breakTimerInterval) clearInterval(breakTimerInterval);
       document.getElementById('appShell').classList.add('hidden');
       document.getElementById('sideMenu').classList.add('hidden');
       document.getElementById('loginView').classList.remove('hidden');
-      if (timerInterval) clearInterval(timerInterval);
     }
 
     function toggleMenu() {
@@ -349,6 +458,251 @@
       });
       document.getElementById('tab-' + tab).classList.remove('hidden');
       document.getElementById('sideMenu').classList.add('hidden');
+      if (tab === 'attendance') syncTimersWithStorage();
+    }
+
+    function syncTimersWithStorage() {
+      if (!currentUser) return;
+      if (shiftTimerInterval) clearInterval(shiftTimerInterval);
+      if (breakTimerInterval) clearInterval(breakTimerInterval);
+
+      const state = loadShiftState(currentUser.code);
+      const breakBox = document.getElementById('activeBreakBox');
+      const breakButtons = document.getElementById('breakButtons');
+
+      if (!state.active) {
+        document.getElementById('liveTimer').textContent = formatHMS(state.accumulatedMs || 0);
+        document.getElementById('attStatusText').textContent = state.accumulatedMs > 0
+          ? 'تم إنهاء الدوام لليوم'
+          : 'لم يتم تسجيل الدخول بعد اليوم';
+        breakBox.classList.add('hidden');
+        breakButtons.classList.remove('hidden');
+        return;
+      }
+
+      if (state.onBreak) {
+        document.getElementById('liveTimer').textContent = formatHMS(state.accumulatedMs);
+        document.getElementById('attStatusText').textContent = `العدّاد متوقف مؤقتاً — ${state.breakLabel}`;
+        breakButtons.classList.add('hidden');
+        breakBox.classList.remove('hidden');
+        document.getElementById('activeBreakLabel').textContent = `في ${state.breakLabel}`;
+
+        const tickBreak = () => {
+          const remaining = state.breakEndAt - Date.now();
+          if (remaining <= 0) {
+            document.getElementById('breakCountdown').textContent = '00:00 (انتهى الوقت)';
+          } else {
+            document.getElementById('breakCountdown').textContent = formatMS(remaining);
+          }
+        };
+        tickBreak();
+        breakTimerInterval = setInterval(tickBreak, 1000);
+      } else {
+        breakBox.classList.add('hidden');
+        breakButtons.classList.remove('hidden');
+        document.getElementById('attStatusText').textContent = 'العدّاد يعمل الآن (يستمر عند الخروج من التطبيق)';
+
+        const tickShift = () => {
+          const elapsed = state.accumulatedMs + (Date.now() - state.lastResumeAt);
+          document.getElementById('liveTimer').textContent = formatHMS(elapsed);
+        };
+        tickShift();
+        shiftTimerInterval = setInterval(tickShift, 1000);
+      }
+    }
+
+    function addLog(label) {
+      if (!currentUser) return;
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString('ar-AE');
+      const logs = JSON.parse(localStorage.getItem(getLogsKey(currentUser.code)) || '[]');
+      logs.unshift({ label, timeStr });
+      localStorage.setItem(getLogsKey(currentUser.code), JSON.stringify(logs.slice(0, 30)));
+      renderLogs();
+    }
+
+    function renderLogs() {
+      if (!currentUser) return;
+      const logEl = document.getElementById('punchLog');
+      const logs = JSON.parse(localStorage.getItem(getLogsKey(currentUser.code)) || '[]');
+      if (!logs.length) {
+        logEl.innerHTML = '<li class="text-stone-500">لا توجد بصمات مسجلة بعد.</li>';
+        return;
+      }
+      logEl.innerHTML = logs.map(item =>
+        `<li class="p-2.5 rounded-xl bg-stone-950 border border-stone-800 flex justify-between">
+          <span>${item.label}</span>
+          <span class="font-mono text-stone-400">${item.timeStr}</span>
+        </li>`
+      ).join('');
+    }
+
+    function showBioAlert(msg, type = 'error') {
+      const box = document.getElementById('bioAlert');
+      box.textContent = msg;
+      box.classList.remove('hidden', 'text-red-300', 'bg-red-950/50', 'border-red-800/50', 'text-emerald-300', 'bg-emerald-950/50', 'border-emerald-800/50', 'text-amber-300', 'bg-amber-950/50', 'border-amber-800/50');
+      if (type === 'success') box.classList.add('text-emerald-300', 'bg-emerald-950/50', 'border-emerald-800/50');
+      else if (type === 'info') box.classList.add('text-amber-300', 'bg-amber-950/50', 'border-amber-800/50');
+      else box.classList.add('text-red-300', 'bg-red-950/50', 'border-red-800/50');
+    }
+
+    function stopCamera() {
+      if (activeStream) {
+        activeStream.getTracks().forEach(t => t.stop());
+        activeStream = null;
+      }
+      const v = document.getElementById('attVideo');
+      if (v) v.classList.add('hidden');
+      const sim = document.getElementById('attSim');
+      if (sim) sim.classList.remove('hidden');
+    }
+
+    async function checkFrameBrightness() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        throw new Error('الكاميرا غير مدعومة أو تحتاج رابط HTTPS.');
+      }
+      const video = document.getElementById('attVideo');
+      const canvas = document.getElementById('attCanvas');
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' } });
+      activeStream = stream;
+      video.srcObject = stream;
+      video.classList.remove('hidden');
+      document.getElementById('attSim').classList.add('hidden');
+
+      await new Promise(resolve => {
+        if (video.readyState >= 2) resolve();
+        else video.onloadeddata = () => resolve();
+      });
+      await new Promise(r => setTimeout(r, 450));
+
+      canvas.width = 64;
+      canvas.height = 48;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(video, 0, 0, 64, 48);
+      const data = ctx.getImageData(0, 0, 64, 48).data;
+      let sum = 0;
+      for (let i = 0; i < data.length; i += 4) {
+        sum += (0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]);
+      }
+      const avg = sum / (64 * 48);
+      if (avg < MIN_BRIGHTNESS) {
+        stopCamera();
+        throw new Error(`الإضاءة منخفضة جداً (${Math.round(avg)}). يُرجى الانتقال إلى مكان مضيء لإتمام بصمة الوجه.`);
+      }
+      return true;
+    }
+
+    async function verifyWebAuthnBiometric() {
+      if (!window.PublicKeyCredential) {
+        throw new Error('متصفحك أو جهازك لا يدعم التحقق البيومتري (WebAuthn).');
+      }
+      const challenge = new Uint8Array(32);
+      crypto.getRandomValues(challenge);
+      const userId = new Uint8Array(16);
+      crypto.getRandomValues(userId);
+
+      await navigator.credentials.create({
+        publicKey: {
+          challenge,
+          rp: { name: 'حضانة رياض الجنة' },
+          user: {
+            id: userId,
+            name: currentUser ? currentUser.code : 'employee',
+            displayName: currentUser ? currentUser.name : 'موظفة'
+          },
+          pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+          authenticatorSelection: {
+            authenticatorAttachment: 'platform',
+            userVerification: 'required'
+          },
+          timeout: 60000
+        }
+      });
+      return true;
+    }
+
+    async function requireBiometricAndRun(action, breakLabel = '', breakMinutes = 15) {
+      if (!currentUser) return;
+      const scanLine = document.getElementById('attScanLine');
+      scanLine.classList.remove('hidden');
+      showBioAlert('جاري فحص الإضاءة وطلب البصمة البيومترية للجهاز...', 'info');
+
+      try {
+        await checkFrameBrightness();
+        await verifyWebAuthnBiometric();
+        stopCamera();
+        scanLine.classList.add('hidden');
+        executeAttendanceAction(action, breakLabel, breakMinutes);
+      } catch (err) {
+        stopCamera();
+        scanLine.classList.add('hidden');
+        showBioAlert(err.message || 'فشل التحقق البيومتري الإلزامي. لم يتم تسجيل الحركة.', 'error');
+      }
+    }
+
+    function executeAttendanceAction(action, breakLabel, breakMinutes) {
+      const state = loadShiftState(currentUser.code);
+
+      if (action === 'in') {
+        if (state.active) {
+          showBioAlert('الوردية قيد التشغيل بالفعل.', 'info');
+          return;
+        }
+        state.active = true;
+        state.accumulatedMs = 0;
+        state.lastResumeAt = Date.now();
+        state.onBreak = false;
+        state.breakLabel = '';
+        state.breakEndAt = null;
+        saveShiftState(currentUser.code, state);
+        addLog('🟢 بداية الدوام (بصمة بيومترية)');
+        showBioAlert('تم التحقق وبداية الدوام بنجاح.', 'success');
+      } else if (action === 'out') {
+        if (!state.active) {
+          showBioAlert('لا توجد وردية نشطة حالياً.', 'info');
+          return;
+        }
+        if (!state.onBreak && state.lastResumeAt) {
+          state.accumulatedMs += (Date.now() - state.lastResumeAt);
+        }
+        state.active = false;
+        state.onBreak = false;
+        state.lastResumeAt = null;
+        state.breakLabel = '';
+        state.breakEndAt = null;
+        saveShiftState(currentUser.code, state);
+        addLog('🔴 نهاية الدوام (بصمة بيومترية)');
+        showBioAlert('تم التحقق وإنهاء الدوام بنجاح.', 'success');
+      } else if (action === 'break') {
+        if (!state.active) {
+          showBioAlert('سجّلي بداية الدوام أولاً قبل بدء الاستراحة.', 'error');
+          return;
+        }
+        if (state.onBreak) {
+          showBioAlert('أنتِ بالفعل في استراحة حالياً.', 'info');
+          return;
+        }
+        state.accumulatedMs += (Date.now() - state.lastResumeAt);
+        state.lastResumeAt = null;
+        state.onBreak = true;
+        state.breakLabel = breakLabel;
+        state.breakEndAt = Date.now() + breakMinutes * 60 * 1000;
+        saveShiftState(currentUser.code, state);
+        addLog(`⏸ بدء ${breakLabel} (${breakMinutes} د)`);
+        showBioAlert(`تم بدء ${breakLabel} وإيقاف عدّاد العمل مؤقتاً.`, 'success');
+      } else if (action === 'endBreak') {
+        if (!state.active || !state.onBreak) return;
+        const finishedLabel = state.breakLabel;
+        state.onBreak = false;
+        state.breakLabel = '';
+        state.breakEndAt = null;
+        state.lastResumeAt = Date.now();
+        saveShiftState(currentUser.code, state);
+        addLog(`▶️ العودة من ${finishedLabel}`);
+        showBioAlert('تم إنهاء الاستراحة واستئناف عدّاد العمل.', 'success');
+      }
+
+      syncTimersWithStorage();
     }
 
     function openRegisterModal() {
@@ -407,8 +761,8 @@
     function captureNextAngle() {
       if (enrollAngleIndex >= angles.length) return;
       const badge = document.getElementById(angles[enrollAngleIndex].id);
-      badge.classList.remove('bg-stone-800', 'border-stone-700');
-      badge.classList.add('bg-emerald-950/60', 'border-emerald-500/60');
+      badge.classList.remove('bg-stone-900', 'border-stone-800');
+      badge.classList.add('bg-emerald-950/60', 'border-emerald-700/60');
       badge.innerHTML = badge.innerHTML.split('<br>')[0] + '<br><span class="text-emerald-400">تم الالتقاط ✓</span>';
       enrollAngleIndex++;
       if (enrollAngleIndex < angles.length) {
@@ -428,38 +782,6 @@
       alert(`تم تسجيل ${pendingRegData.name} بنجاح!\nالكود الوظيفي: ${pendingRegData.code}`);
     }
 
-    function punchAttendance(type) {
-      const scanLine = document.getElementById('attScanLine');
-      scanLine.classList.remove('hidden');
-      setTimeout(() => {
-        scanLine.classList.add('hidden');
-        const now = new Date();
-        const timeStr = now.toLocaleTimeString('ar-AE');
-        const log = document.getElementById('punchLog');
-        if (log.children[0]?.textContent.includes('لا توجد')) log.innerHTML = '';
-        const li = document.createElement('li');
-        li.className = 'p-2 rounded-lg bg-stone-900 border gold-border flex justify-between';
-        li.innerHTML = `<span>${type === 'in' ? '🟢 دخول (Face ID)' : '🔴 خروج (Face ID)'}</span><span class="font-mono">${timeStr}</span>`;
-        log.prepend(li);
-
-        if (type === 'in') {
-          startTime = Date.now();
-          document.getElementById('attStatusText').textContent = `تم تسجيل الدخول الساعة ${timeStr}`;
-          if (timerInterval) clearInterval(timerInterval);
-          timerInterval = setInterval(() => {
-            const diff = Math.floor((Date.now() - startTime) / 1000);
-            const h = String(Math.floor(diff / 3600)).padStart(2, '0');
-            const m = String(Math.floor((diff % 3600) / 60)).padStart(2, '0');
-            const s = String(diff % 60).padStart(2, '0');
-            document.getElementById('liveTimer').textContent = `${h}:${m}:${s}`;
-          }, 1000);
-        } else {
-          if (timerInterval) clearInterval(timerInterval);
-          document.getElementById('attStatusText').textContent = `تم إنهاء الدوام الساعة ${timeStr}`;
-        }
-      }, 1200);
-    }
-
     function submitLeave() {
       const type = document.getElementById('leaveType').value;
       const date = document.getElementById('leaveDate').value || new Date().toISOString().split('T')[0];
@@ -467,7 +789,7 @@
       const list = document.getElementById('leaveList');
       if (list.children[0]?.textContent.includes('لا توجد')) list.innerHTML = '';
       const li = document.createElement('li');
-      li.className = 'p-2.5 rounded-xl bg-stone-900 border gold-border';
+      li.className = 'p-2.5 rounded-xl bg-stone-950 border gold-border';
       li.innerHTML = `<div class="flex justify-between font-bold"><span>${type}</span><span class="text-amber-300">قيد المراجعة</span></div><div class="text-stone-400 mt-1">${date} — ${reason}</div>`;
       list.prepend(li);
       document.getElementById('leaveReason').value = '';
