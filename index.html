@@ -78,13 +78,13 @@
   <div id="bioHelpModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-[55] flex items-center justify-center p-4">
     <div class="w-full max-w-sm card-bg border gold-border rounded-3xl p-5 space-y-3 shadow-2xl">
       <div class="flex items-center justify-between">
-        <h4 class="font-bold text-sm text-amber-300">💡 تعليمات البصمة</h4>
+        <h4 class="font-bold text-sm text-amber-300">💡 تعليمات البصمة والنطاق الجغرافي</h4>
         <button onclick="closeBioHelpModal()" class="text-stone-400 hover:text-white">✕</button>
       </div>
       <ul class="space-y-2 text-xs text-stone-300 list-disc pr-4">
         <li>يتم التحقق عبر بصمة الهاتف المحمول (بصمة الإصبع أو Face ID).</li>
+        <li>يجب التواجد داخل نطاق <strong>50 متراً</strong> حول الحضانة لاعتماد البصمة.</li>
         <li>يجب فتح التطبيق من رابط آمن (<strong>HTTPS</strong>) مثل GitHub Pages.</li>
-        <li>تأكدي من تفعيل قفل الشاشة والبصمة في إعدادات هاتفك.</li>
         <li>أول بصمة عند الدخول تُعتمد كمرجع لحركاتك التالية.</li>
       </ul>
       <button onclick="closeBioHelpModal()" class="w-full bg-stone-800 hover:bg-stone-700 text-white font-bold py-2.5 rounded-xl text-xs">
@@ -93,7 +93,7 @@
     </div>
   </div>
 
-  <!-- Login View (No self-registration button; Admin adds employees) -->
+  <!-- Login View -->
   <div id="loginView" class="flex-1 flex items-center justify-center p-4">
     <div class="w-full max-w-md glass-card rounded-3xl p-6 shadow-2xl">
       <div class="flex flex-col items-center mb-6">
@@ -176,7 +176,6 @@
         <p class="text-xs text-stone-400">تابعي دوامك، استراحاتك الرسمية، التدريب والتطوير، وجدولك الأسبوعي.</p>
       </div>
 
-      <!-- Delay Summary Card (Red Highlight) -->
       <div id="employeeDelayCard" class="card-bg border border-red-900/50 rounded-2xl p-4 flex items-center justify-between">
         <div>
           <p class="text-xs font-bold text-red-400">⏱ دقائق التأخير</p>
@@ -192,7 +191,7 @@
         <button onclick="switchTab('attendance')" class="card-bg hover:bg-stone-900 border gold-border rounded-2xl p-4 text-right transition">
           <div class="text-xl mb-2">📍</div>
           <p class="font-bold text-sm">تسجيل الدوام</p>
-          <p class="text-[11px] text-stone-400" id="homeBioLabel">بصمة الهاتف المحمول</p>
+          <p class="text-[11px] text-stone-400">نطاق 50 م + بصمة الهاتف</p>
         </button>
         <button onclick="switchTab('leaves')" class="card-bg hover:bg-stone-900 border gold-border rounded-2xl p-4 text-right transition">
           <div class="text-xl mb-2">🏖</div>
@@ -213,14 +212,12 @@
       </button>
 
       <button id="homeAdminShortcut" onclick="switchTab('admin')" class="hidden w-full bg-amber-950/40 hover:bg-amber-950/60 border border-amber-700/50 text-amber-300 font-bold py-3.5 rounded-2xl text-sm transition">
-        ⚙️ فتح لوحة تحكم الإداري (الموظفات، الجدول الأسبوعي، والتأخير)
+        ⚙️ فتح لوحة تحكم الإداري (الموظفات، النطاق 50م، والنسخ الاحتياطي)
       </button>
     </main>
 
-    <!-- Redesigned Attendance Tab (Matching User Reference Images) -->
+    <!-- Attendance Tab -->
     <section id="tab-attendance" class="hidden p-4 space-y-4">
-
-      <!-- Employee Header Card -->
       <div class="card-bg border gold-border rounded-3xl p-4 space-y-3">
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-3">
@@ -240,7 +237,6 @@
           اليوم راحة/إجازة حسب جدول الإدارة — لا يُحتسب تأخير.
         </div>
 
-        <!-- Timer Card -->
         <div class="p-4 rounded-2xl bg-stone-950 border border-stone-800 text-center">
           <p class="text-[11px] text-stone-400 mb-1">✓ مدة دوامك اليوم</p>
           <p id="liveTimer" class="text-4xl font-mono font-extrabold tracking-wider text-white">00:00:00</p>
@@ -248,12 +244,11 @@
         </div>
 
         <div id="adminBypassNotice" class="hidden text-xs text-amber-300 bg-amber-950/30 border border-amber-700/40 rounded-xl p-2 text-center">
-          وضع الإداري: تم تجاوز بصمة الهاتف الإلزامية.
+          وضع الإداري: تم تجاوز البصمة والنطاق الجغرافي.
         </div>
 
         <div id="bioAlert" class="hidden text-xs rounded-xl p-2.5 text-center border"></div>
 
-        <!-- Record Now Section -->
         <div class="space-y-2.5">
           <p class="text-xs font-bold text-stone-300">سجّل الآن</p>
           <button id="primaryAttBtn" onclick="handlePrimaryAttendanceClick()"
@@ -271,7 +266,6 @@
           </div>
         </div>
 
-        <!-- Official Breaks -->
         <div class="pt-2 border-t border-stone-800 space-y-2">
           <div class="flex items-center justify-between text-[11px] text-stone-400">
             <span>الاستراحات الرسمية</span>
@@ -301,7 +295,6 @@
         </div>
       </div>
 
-      <!-- My Scheduled Shifts Interactive Weekly Strip -->
       <div class="card-bg border gold-border rounded-3xl p-4 space-y-3">
         <div class="flex items-center justify-between">
           <button onclick="shiftWeekOffset(-7)" class="px-3 py-1 rounded-lg bg-stone-900 border gold-border text-xs font-bold text-stone-300">‹ السابق</button>
@@ -326,7 +319,6 @@
         </div>
       </div>
 
-      <!-- Today's Punches -->
       <div class="card-bg border gold-border rounded-3xl p-4 space-y-2.5">
         <h4 class="font-bold text-sm text-stone-100">● بصمات اليوم</h4>
         <ul id="punchLog" class="space-y-2 text-xs text-stone-300">
@@ -335,7 +327,7 @@
       </div>
     </section>
 
-    <!-- Training & Development Tab -->
+    <!-- Training Tab -->
     <section id="tab-training" class="hidden p-4 space-y-4">
       <div class="card-bg border gold-border rounded-3xl p-5 space-y-2">
         <h3 class="font-bold text-base text-stone-100">📚 التدريب والتطوير</h3>
@@ -365,8 +357,46 @@
       </div>
     </section>
 
-    <!-- Admin Dashboard Tab (0001 and 0002) -->
+    <!-- Admin Dashboard Tab -->
     <section id="tab-admin" class="hidden p-4 space-y-4">
+
+      <!-- Geofencing 50m Card -->
+      <div class="card-bg border border-emerald-700/40 rounded-3xl p-5 space-y-3">
+        <h3 class="font-bold text-base text-emerald-400">📍 نطاق البصمة الجغرافي (50 متراً)</h3>
+        <p class="text-xs text-stone-400">لا تُعتمد أي بصمة خارج نطاق <strong>50 متراً</strong> من موقع الحضانة. اضغط «استخدام موقعي الحالي» وأنت داخل الحضانة أو أدخل الإحداثيات يدوياً.</p>
+        <div class="grid grid-cols-2 gap-2">
+          <input id="geoLatInput" type="number" step="any" placeholder="خط العرض (Lat)"
+            class="bg-stone-950 border gold-border rounded-xl px-3 py-2 text-xs text-white text-center font-mono" />
+          <input id="geoLngInput" type="number" step="any" placeholder="خط الطول (Lng)"
+            class="bg-stone-950 border gold-border rounded-xl px-3 py-2 text-xs text-white text-center font-mono" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="useCurrentLocationForNursery()" class="bg-stone-800 hover:bg-stone-700 border gold-border text-stone-100 font-bold py-2.5 rounded-xl text-xs transition">
+            🎯 استخدام موقعي الحالي
+          </button>
+          <button onclick="saveNurseryLocation()" class="bg-emerald-800 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-xs transition">
+            💾 حفظ الموقع (50 م)
+          </button>
+        </div>
+        <p id="geoStatusText" class="text-[11px] text-amber-300 text-center"></p>
+      </div>
+
+      <!-- Backup & Restore Card -->
+      <div class="card-bg border border-sky-700/40 rounded-3xl p-5 space-y-3">
+        <h3 class="font-bold text-base text-sky-300">🛡️ حفظ واستعادة الأكواد والبيانات</h3>
+        <p class="text-xs text-stone-400">احتفظ بنسخة احتياطية لتجنب فقدان الأكواد عند تحديث التطبيق أو فتحه على رابط جديد. الاستعادة تدمج البيانات دون مسح الأكواد الحالية.</p>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="exportBackupJSON()" class="bg-sky-800 hover:bg-sky-700 text-white font-bold py-2.5 rounded-xl text-xs transition">
+            ⬇️ تحميل نسخة احتياطية
+          </button>
+          <label class="cursor-pointer bg-stone-800 hover:bg-stone-700 border gold-border text-stone-100 font-bold py-2.5 rounded-xl text-xs text-center transition">
+            ⬆️ استعادة / دمج نسخة
+            <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden" />
+          </label>
+        </div>
+      </div>
+
+      <!-- Add Employee Card -->
       <div class="card-bg border border-emerald-700/40 rounded-3xl p-5 space-y-3">
         <h3 class="font-bold text-base text-emerald-400">➕ إضافة موظفة وتفعيل كود وظيفي</h3>
         <div class="space-y-2.5 pt-2 border-t border-stone-800">
@@ -390,6 +420,7 @@
         </div>
       </div>
 
+      <!-- Weekly Schedule Card -->
       <div id="adminScheduleFormCard" class="card-bg border border-amber-700/40 rounded-3xl p-5 space-y-3">
         <h3 class="font-bold text-base text-amber-300">🗓 إعداد وإرسال الجدول الأسبوعي</h3>
         <div class="space-y-2.5 pt-2 border-t border-stone-800">
@@ -458,6 +489,7 @@
   <script>
     const ADMIN_CODE = '0001';
     const SUPER_ADMIN_CODE = '0002';
+    const MAX_RADIUS_METERS = 50;
     const DAY_NAMES_AR = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
     const DAY_SHORT_AR = ['ح', 'ن', 'ث', 'ر', 'خ', 'ج', 'س'];
 
@@ -471,9 +503,6 @@
 
     function toDateKey(d) {
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    }
-    function formatDayDateLabel(d) {
-      return `${DAY_NAMES_AR[d.getDay()]} ${d.getDate()} / ${d.getMonth() + 1}`;
     }
     function todayKey() { return toDateKey(new Date()); }
     function monthKey() {
@@ -544,6 +573,9 @@
     function saveScheduleConfirmations(c) { localStorage.setItem('riyad_schedule_confirms', JSON.stringify(c)); }
     function getDelays() { return JSON.parse(localStorage.getItem('riyad_delays') || '{}'); }
     function saveDelays(d) { localStorage.setItem('riyad_delays', JSON.stringify(d)); }
+    function getNurseryGeo() { return JSON.parse(localStorage.getItem('riyad_nursery_geo') || 'null'); }
+    function saveNurseryGeo(g) { localStorage.setItem('riyad_nursery_geo', JSON.stringify(g)); }
+
     function recordDelayMinutes(code, minutes) {
       if (minutes <= 0) return;
       const delays = getDelays();
@@ -572,6 +604,137 @@
       return `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`;
     }
     function isAdminUser(u) { return u && (u.code === ADMIN_CODE || u.code === SUPER_ADMIN_CODE); }
+
+    // Haversine Distance (meters)
+    function calcDistanceMeters(lat1, lon1, lat2, lon2) {
+      const R = 6371000;
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLon = (lon2 - lon1) * Math.PI / 180;
+      const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      return R * c;
+    }
+
+    function getCurrentGPSPosition() {
+      return new Promise((resolve, reject) => {
+        if (!navigator.geolocation) {
+          reject(new Error('خدمة تحديد الموقع (GPS) غير مدعومة في هذا المتصفح.'));
+          return;
+        }
+        navigator.geolocation.getCurrentPosition(
+          pos => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude, acc: pos.coords.accuracy }),
+          () => reject(new Error('يرجى السماح بالوصول إلى الموقع (GPS) لاعتماد البصمة.')),
+          { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+        );
+      });
+    }
+
+    async function verifyGeofence50m() {
+      const geo = getNurseryGeo();
+      if (!geo || typeof geo.lat !== 'number' || typeof geo.lng !== 'number') {
+        throw new Error('لم يتم تحديد إحداثيات موقع الحضانة بعد من قِبل الإدارة.');
+      }
+      const pos = await getCurrentGPSPosition();
+      const dist = Math.round(calcDistanceMeters(pos.lat, pos.lng, geo.lat, geo.lng));
+      if (dist > MAX_RADIUS_METERS) {
+        throw new Error(`أنتِ خارج نطاق الحضانة (${dist} متر). يجب أن تكوني داخل نطاق ${MAX_RADIUS_METERS} متراً لاعتماد البصمة.`);
+      }
+      return dist;
+    }
+
+    async function useCurrentLocationForNursery() {
+      const status = document.getElementById('geoStatusText');
+      status.textContent = 'جاري تحديد موقعك الحالي...';
+      try {
+        const pos = await getCurrentGPSPosition();
+        document.getElementById('geoLatInput').value = pos.lat.toFixed(6);
+        document.getElementById('geoLngInput').value = pos.lng.toFixed(6);
+        status.textContent = `تم الالتقاط (الدقة ±${Math.round(pos.acc || 0)} م). اضغط «حفظ الموقع (50 م)».`;
+      } catch (e) {
+        status.textContent = e.message;
+      }
+    }
+
+    function saveNurseryLocation() {
+      const lat = parseFloat(document.getElementById('geoLatInput').value);
+      const lng = parseFloat(document.getElementById('geoLngInput').value);
+      if (Number.isNaN(lat) || Number.isNaN(lng)) {
+        showToast('أدخلي خط العرض وخط الطول بشكل صحيح.');
+        return;
+      }
+      saveNurseryGeo({ lat, lng, radius: MAX_RADIUS_METERS, updatedAt: todayKey() });
+      document.getElementById('geoStatusText').textContent = `تم حفظ موقع الحضانة بنطاق ${MAX_RADIUS_METERS} متراً (${lat.toFixed(5)}, ${lng.toFixed(5)}) ✓`;
+      showToast('تم تفعيل النطاق الجغرافي (50 م) بنجاح.');
+    }
+
+    function loadGeoInputs() {
+      const geo = getNurseryGeo();
+      if (geo) {
+        document.getElementById('geoLatInput').value = geo.lat;
+        document.getElementById('geoLngInput').value = geo.lng;
+        document.getElementById('geoStatusText').textContent = `النطاق مفعّل: ${MAX_RADIUS_METERS} م حول (${geo.lat.toFixed(5)}, ${geo.lng.toFixed(5)})`;
+      } else {
+        document.getElementById('geoStatusText').textContent = 'لم يتم تحديد موقع الحضانة بعد.';
+      }
+    }
+
+    // Backup & Restore (Merge without deleting existing codes)
+    function exportBackupJSON() {
+      const backup = {
+        exportedAt: new Date().toISOString(),
+        employees: getEmployees(),
+        weeklySchedules: getWeeklySchedules(),
+        confirmations: getScheduleConfirmations(),
+        delays: getDelays(),
+        nurseryGeo: getNurseryGeo()
+      };
+      const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `riyad-aljannah-backup-${todayKey()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('تم تحميل النسخة الاحتياطية بنجاح.');
+    }
+
+    function importBackupJSON(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (data.employees) {
+            const mergedEmps = { ...getEmployees(), ...data.employees };
+            saveEmployees(mergedEmps);
+          }
+          if (data.weeklySchedules) {
+            const mergedSched = { ...getWeeklySchedules(), ...data.weeklySchedules };
+            saveWeeklySchedules(mergedSched);
+          }
+          if (data.confirmations) {
+            const mergedConf = { ...getScheduleConfirmations(), ...data.confirmations };
+            saveScheduleConfirmations(mergedConf);
+          }
+          if (data.delays) {
+            const mergedDelays = { ...getDelays(), ...data.delays };
+            saveDelays(mergedDelays);
+          }
+          if (data.nurseryGeo && !getNurseryGeo()) {
+            saveNurseryGeo(data.nurseryGeo);
+          }
+          renderAdminPanel();
+          showToast('تم استعادة ودمج البيانات دون مسح الأكواد الحالية.');
+        } catch (err) {
+          showToast('ملف النسخة الاحتياطية غير صالح.');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
 
     async function verifyPhoneBiometric(labelName, userIdStr) {
       if (!window.isSecureContext) {
@@ -817,14 +980,8 @@
       }
     }
 
-    function shiftWeekOffset(delta) {
-      weekOffsetDays += delta;
-      renderAttendanceDesign();
-    }
-    function selectScheduleDay(dayKey) {
-      selectedScheduleKey = dayKey;
-      renderAttendanceDesign();
-    }
+    function shiftWeekOffset(delta) { weekOffsetDays += delta; renderAttendanceDesign(); }
+    function selectScheduleDay(dayKey) { selectedScheduleKey = dayKey; renderAttendanceDesign(); }
     function confirmSelectedDaySchedule() {
       if (!currentUser || !selectedScheduleKey) return;
       const allConfirms = getScheduleConfirmations();
@@ -934,12 +1091,13 @@
         executeAttendanceAction(action, breakLabel, breakMinutes);
         return;
       }
-      showBioAlert('بانتظار بصمة الهاتف المحمول...', 'info');
+      showBioAlert('جاري التحقق من الموقع (نطاق 50 م) وبصمة الهاتف...', 'info');
       try {
+        await verifyGeofence50m();
         await verifyPhoneBiometric(currentUser.name, currentUser.code);
         executeAttendanceAction(action, breakLabel, breakMinutes);
       } catch (err) {
-        showBioAlert(err.message || 'تم إلغاء بصمة الهاتف. لم يتم تسجيل الحركة.', 'error');
+        showBioAlert(err.message || 'تعذر اعتماد البصمة. تأكدي من التواجد داخل نطاق 50 متراً.', 'error');
       }
     }
 
@@ -1069,6 +1227,7 @@
     }
 
     function renderAdminPanel() {
+      loadGeoInputs();
       document.getElementById('adminMonthLabel').textContent = `شهر: ${monthKey()}`;
       const emps = getEmployees(), weeklyAll = getWeeklySchedules(), confirmsAll = getScheduleConfirmations(), delays = getDelays();
       const select = document.getElementById('adminEmpSelect'), list = document.getElementById('adminEmpList');
