@@ -27,6 +27,10 @@
     .gold-border { border-color: rgba(214, 199, 178, 0.18); }
     .gold-text { color: #d6c7b2; }
     .card-bg { background-color: #161513; }
+    input[type="time"]::-webkit-calendar-picker-indicator {
+      filter: invert(0.8);
+      cursor: pointer;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -420,15 +424,51 @@
         </div>
       </div>
 
-      <!-- Weekly Schedule Card -->
-      <div id="adminScheduleFormCard" class="card-bg border border-amber-700/40 rounded-3xl p-5 space-y-3">
+      <!-- Weekly Schedule Card (Compact Horizontal 2 | 4 | 4 | 2 Layout) -->
+      <div id="adminScheduleFormCard" class="card-bg border border-amber-700/40 rounded-3xl p-4 space-y-3">
         <h3 class="font-bold text-base text-amber-300">🗓 إعداد وإرسال الجدول الأسبوعي</h3>
-        <div class="space-y-2.5 pt-2 border-t border-stone-800">
-          <label class="block text-xs text-stone-300">اختيار الموظفة</label>
-          <select id="adminEmpSelect" onchange="loadAdminWeeklyInputs()" class="w-full bg-stone-950 border gold-border rounded-xl px-3 py-2.5 text-sm text-white">
-            <option value="">-- اختاري الموظفة --</option>
-          </select>
-          <div id="adminWeeklyDaysContainer" class="space-y-2"></div>
+        <div class="space-y-3 pt-2 border-t border-stone-800">
+          <div>
+            <label class="block text-xs text-stone-300 mb-1">اختيار الموظفة</label>
+            <select id="adminEmpSelect" onchange="loadAdminWeeklyInputs()" class="w-full bg-stone-950 border gold-border rounded-xl px-3 py-2.5 text-sm text-white">
+              <option value="">-- اختاري الموظفة --</option>
+            </select>
+          </div>
+
+          <!-- Quick Fill Bar -->
+          <div class="p-3 rounded-2xl bg-stone-950/90 border border-stone-800 space-y-2">
+            <div class="text-[11px] font-bold text-stone-300">⚡ تعبئة سريعة</div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[10px] text-stone-400 mb-0.5">من</label>
+                <input id="quickStart" type="time" value="08:00" class="w-full bg-stone-900 border gold-border rounded-lg px-2 py-2 text-xs text-white font-mono text-center" />
+              </div>
+              <div>
+                <label class="block text-[10px] text-stone-400 mb-0.5">إلى</label>
+                <input id="quickEnd" type="time" value="14:00" class="w-full bg-stone-900 border gold-border rounded-lg px-2 py-2 text-xs text-white font-mono text-center" />
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" onclick="applyQuickFill(false)" class="py-2 rounded-lg bg-amber-950/60 hover:bg-amber-900/60 border border-amber-700/50 text-amber-200 text-[11px] font-bold transition">
+                تطبيق على الكل
+              </button>
+              <button type="button" onclick="applyQuickFill(true)" class="py-2 rounded-lg bg-stone-800 hover:bg-stone-700 border gold-border text-stone-200 text-[11px] font-bold transition">
+                ما عدا الجمعة
+              </button>
+            </div>
+          </div>
+
+          <!-- Column Headers (2 | 4 | 4 | 2) -->
+          <div class="grid grid-cols-12 gap-1.5 px-1 text-[10px] font-bold text-stone-400 text-center">
+            <div class="col-span-2">اليوم</div>
+            <div class="col-span-4">من</div>
+            <div class="col-span-4">إلى</div>
+            <div class="col-span-2">الحالة</div>
+          </div>
+
+          <!-- Horizontal Day Rows -->
+          <div id="adminWeeklyDaysContainer" class="space-y-1.5"></div>
+
           <input id="adminShiftNote" type="text" placeholder="ملاحظة أو تنبيه للموظفة (اختياري)"
             class="w-full bg-stone-950 border gold-border rounded-xl px-3 py-2 text-xs text-white" />
           <button onclick="sendWeeklySchedule()" class="w-full bg-amber-800 hover:bg-amber-700 text-white font-bold py-2.5 rounded-xl text-sm transition">
@@ -519,7 +559,10 @@
         arr.push({
           key: toDateKey(d),
           dayNum: String(d.getDate()).padStart(2, '0'),
+          dayName: DAY_NAMES_AR[d.getDay()],
+          shortDate: `${d.getDate()}/${d.getMonth() + 1}`,
           shortName: DAY_SHORT_AR[d.getDay()],
+          dayIndex: d.getDay(),
           fullLabel: `${DAY_NAMES_AR[d.getDay()]} ${d.getDate()}/${d.getMonth() + 1}`,
           isToday: toDateKey(d) === todayKey()
         });
@@ -605,7 +648,6 @@
     }
     function isAdminUser(u) { return u && (u.code === ADMIN_CODE || u.code === SUPER_ADMIN_CODE); }
 
-    // Haversine Distance (meters)
     function calcDistanceMeters(lat1, lon1, lat2, lon2) {
       const R = 6371000;
       const dLat = (lat2 - lat1) * Math.PI / 180;
@@ -680,7 +722,6 @@
       }
     }
 
-    // Backup & Restore (Merge without deleting existing codes)
     function exportBackupJSON() {
       const backup = {
         exportedAt: new Date().toISOString(),
@@ -707,25 +748,11 @@
       reader.onload = () => {
         try {
           const data = JSON.parse(reader.result);
-          if (data.employees) {
-            const mergedEmps = { ...getEmployees(), ...data.employees };
-            saveEmployees(mergedEmps);
-          }
-          if (data.weeklySchedules) {
-            const mergedSched = { ...getWeeklySchedules(), ...data.weeklySchedules };
-            saveWeeklySchedules(mergedSched);
-          }
-          if (data.confirmations) {
-            const mergedConf = { ...getScheduleConfirmations(), ...data.confirmations };
-            saveScheduleConfirmations(mergedConf);
-          }
-          if (data.delays) {
-            const mergedDelays = { ...getDelays(), ...data.delays };
-            saveDelays(mergedDelays);
-          }
-          if (data.nurseryGeo && !getNurseryGeo()) {
-            saveNurseryGeo(data.nurseryGeo);
-          }
+          if (data.employees) saveEmployees({ ...getEmployees(), ...data.employees });
+          if (data.weeklySchedules) saveWeeklySchedules({ ...getWeeklySchedules(), ...data.weeklySchedules });
+          if (data.confirmations) saveScheduleConfirmations({ ...getScheduleConfirmations(), ...data.confirmations });
+          if (data.delays) saveDelays({ ...getDelays(), ...data.delays });
+          if (data.nurseryGeo && !getNurseryGeo()) saveNurseryGeo(data.nurseryGeo);
           renderAdminPanel();
           showToast('تم استعادة ودمج البيانات دون مسح الأكواد الحالية.');
         } catch (err) {
@@ -1191,23 +1218,96 @@
       });
     }
 
+    function toggleDayOff(dayKey) {
+      const startInp = document.querySelector(`input[data-day="${dayKey}"][data-field="start"]`);
+      const endInp = document.querySelector(`input[data-day="${dayKey}"][data-field="end"]`);
+      const btn = document.querySelector(`button[data-day-off="${dayKey}"]`);
+      const row = document.querySelector(`div[data-day-row="${dayKey}"]`);
+      if (!startInp || !endInp) return;
+
+      const isCurrentlyOff = !startInp.value && !endInp.value;
+      if (isCurrentlyOff) {
+        startInp.value = document.getElementById('quickStart').value || '08:00';
+        endInp.value = document.getElementById('quickEnd').value || '14:00';
+      } else {
+        startInp.value = '';
+        endInp.value = '';
+      }
+      updateRowAppearance(dayKey);
+    }
+
+    function updateRowAppearance(dayKey) {
+      const startInp = document.querySelector(`input[data-day="${dayKey}"][data-field="start"]`);
+      const endInp = document.querySelector(`input[data-day="${dayKey}"][data-field="end"]`);
+      const btn = document.querySelector(`button[data-day-off="${dayKey}"]`);
+      const row = document.querySelector(`div[data-day-row="${dayKey}"]`);
+      if (!startInp || !endInp || !btn || !row) return;
+
+      const isOff = !startInp.value && !endInp.value;
+      if (isOff) {
+        row.className = 'grid grid-cols-12 gap-1.5 items-center p-1.5 rounded-xl bg-stone-950/60 border border-stone-800/80 transition';
+        btn.textContent = 'راحة';
+        btn.className = 'col-span-2 h-9 rounded-lg bg-stone-800 text-stone-400 border border-stone-700 text-[10px] font-bold transition';
+      } else {
+        row.className = 'grid grid-cols-12 gap-1.5 items-center p-1.5 rounded-xl bg-stone-950 border border-amber-700/35 transition';
+        btn.textContent = 'راحة';
+        btn.className = 'col-span-2 h-9 rounded-lg bg-stone-900 hover:bg-red-950/40 text-stone-200 border gold-border text-[10px] font-bold transition';
+      }
+    }
+
+    function applyQuickFill(excludeFriday) {
+      const qStart = document.getElementById('quickStart').value || '08:00';
+      const qEnd = document.getElementById('quickEnd').value || '14:00';
+      document.querySelectorAll('#adminWeeklyDaysContainer div[data-day-row]').forEach(row => {
+        const dayKey = row.getAttribute('data-day-row');
+        const dayIndex = Number(row.getAttribute('data-day-index'));
+        const startInp = row.querySelector('input[data-field="start"]');
+        const endInp = row.querySelector('input[data-field="end"]');
+        if (excludeFriday && dayIndex === 5) {
+          startInp.value = '';
+          endInp.value = '';
+        } else {
+          startInp.value = qStart;
+          endInp.value = qEnd;
+        }
+        updateRowAppearance(dayKey);
+      });
+      showToast(excludeFriday ? 'تم التطبيق على جميع الأيام ما عدا الجمعة.' : 'تم تطبيق التوقيت على جميع الأيام.');
+    }
+
     function buildAdminWeeklyInputs(code) {
       const days = getWeekDays(0);
       const weekly = getWeeklySchedules()[code] || { days: {}, note: '' };
       document.getElementById('adminWeeklyDaysContainer').innerHTML = days.map(d => {
         const s = weekly.days?.[d.key] || { start: '', end: '' };
+        const isOff = !s.start && !s.end;
         return `
-          <div class="p-2.5 rounded-xl bg-stone-950 border border-stone-800 space-y-1.5">
-            <div class="text-xs font-bold text-stone-200">${d.fullLabel}</div>
-            <div class="grid grid-cols-2 gap-2">
-              <input type="time" data-day="${d.key}" data-field="start" value="${s.start || ''}" class="bg-stone-900 border gold-border rounded-lg px-2 py-1.5 text-xs text-white" />
-              <input type="time" data-day="${d.key}" data-field="end" value="${s.end || ''}" class="bg-stone-900 border gold-border rounded-lg px-2 py-1.5 text-xs text-white" />
+          <div data-day-row="${d.key}" data-day-index="${d.dayIndex}"
+            class="grid grid-cols-12 gap-1.5 items-center p-1.5 rounded-xl ${isOff ? 'bg-stone-950/60 border border-stone-800/80' : 'bg-stone-950 border border-amber-700/35'} transition">
+            <div class="col-span-2 text-center leading-tight">
+              <div class="text-[11px] font-bold text-stone-100">${d.dayName}</div>
+              <div class="text-[9px] text-stone-400 font-mono">${d.shortDate}</div>
             </div>
+            <div class="col-span-4">
+              <input type="time" data-day="${d.key}" data-field="start" value="${s.start || ''}"
+                onchange="updateRowAppearance('${d.key}')"
+                class="w-full h-9 bg-stone-900 border gold-border rounded-lg px-1 text-[11px] text-white font-mono text-center focus:outline-none focus:border-amber-500" />
+            </div>
+            <div class="col-span-4">
+              <input type="time" data-day="${d.key}" data-field="end" value="${s.end || ''}"
+                onchange="updateRowAppearance('${d.key}')"
+                class="w-full h-9 bg-stone-900 border gold-border rounded-lg px-1 text-[11px] text-white font-mono text-center focus:outline-none focus:border-amber-500" />
+            </div>
+            <button type="button" data-day-off="${d.key}" onclick="toggleDayOff('${d.key}')"
+              class="col-span-2 h-9 rounded-lg ${isOff ? 'bg-stone-800 text-stone-400 border border-stone-700' : 'bg-stone-900 hover:bg-red-950/40 text-stone-200 border gold-border'} text-[10px] font-bold transition">
+              راحة
+            </button>
           </div>
         `;
       }).join('');
       document.getElementById('adminShiftNote').value = weekly.note || '';
     }
+
     function loadAdminWeeklyInputs() { buildAdminWeeklyInputs(document.getElementById('adminEmpSelect').value); }
 
     function sendWeeklySchedule() {
