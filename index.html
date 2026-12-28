@@ -47,6 +47,18 @@
   <!-- Toast Notification -->
   <div id="toast" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-stone-900 border border-emerald-700/60 text-emerald-300 text-xs font-bold shadow-2xl"></div>
 
+  <!-- Custom Confirm Modal (No native confirm()) -->
+  <div id="confirmModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-[60] flex items-center justify-center p-4">
+    <div class="w-full max-w-sm card-bg border gold-border rounded-3xl p-5 space-y-4 shadow-2xl text-center">
+      <h4 class="font-bold text-base text-stone-100" id="confirmTitle">تأكيد الإجراء</h4>
+      <p class="text-xs text-stone-300" id="confirmMessage"></p>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button id="confirmYesBtn" class="bg-red-800 hover:bg-red-700 text-white font-bold py-2.5 rounded-xl text-xs transition">نعم، حذف</button>
+        <button onclick="closeConfirmModal()" class="bg-stone-800 hover:bg-stone-700 border gold-border text-stone-200 font-bold py-2.5 rounded-xl text-xs transition">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Login View -->
   <div id="loginView" class="flex-1 flex items-center justify-center p-4">
     <div class="w-full max-w-md glass-card rounded-3xl p-6 shadow-2xl">
@@ -111,7 +123,7 @@
 
       <!-- Step 1 -->
       <div id="regStep1" class="space-y-3">
-        <p class="text-xs text-stone-400 mb-2">الخطوة 1 من 2: أدخلي بياناتك واختاري كوداً وظيفياً (لا يُسمح بالكود 0001)</p>
+        <p class="text-xs text-stone-400 mb-2">الخطوة 1 من 2: أدخلي بياناتك واختاري كوداً وظيفياً (لا يُسمح بـ 0001 أو 0002)</p>
         <div>
           <label class="block text-xs text-stone-300 mb-1">الاسم الكامل</label>
           <input id="regName" type="text" placeholder="مثال: سارة أحمد محمد"
@@ -201,7 +213,7 @@
         <p class="text-xs text-stone-400">تابعي دوامك، استراحاتك الرسمية، التدريب والتطوير، ومواعيد العمل اليومية المرسلة من الإدارة.</p>
       </div>
 
-      <!-- Personal Daily Schedule Card (No default fixed schedule) -->
+      <!-- Personal Daily Schedule Card -->
       <div id="personalScheduleCard" class="card-bg border border-emerald-800/40 rounded-2xl p-4 space-y-1.5">
         <p class="text-xs font-bold text-emerald-400">📅 موعد دوامك اليومي المرسل من الإدارة</p>
         <p id="personalScheduleText" class="text-sm text-stone-200 font-semibold">لم يتم إرسال موعد دوام لكِ اليوم بعد.</p>
@@ -357,14 +369,39 @@
       </div>
     </section>
 
-    <!-- Admin Dashboard Tab (Only for 0001) -->
+    <!-- Admin Dashboard Tab (0001 and 0002) -->
     <section id="tab-admin" class="hidden p-4 space-y-4">
-      <div id="adminScheduleFormCard" class="card-bg border border-amber-700/40 rounded-3xl p-5 space-y-3">
-        <h3 class="font-bold text-base text-amber-300">⚙️ لوحة تحكم الإداري (0001)</h3>
-        <p class="text-xs text-stone-400">حدّدي موعد الدوام اليومي الشخصي لكل موظفة وأرسلي إشعاراً فورياً لها، وتابعي ساعات العمل والتأخير اليومي والشهري.</p>
+      <!-- Add Employee & Manual Code Activation Card -->
+      <div class="card-bg border border-emerald-700/40 rounded-3xl p-5 space-y-3">
+        <h3 class="font-bold text-base text-emerald-400">➕ إضافة موظفة وتفعيل كود وظيفي</h3>
+        <p class="text-xs text-stone-400">أضيفي بيانات الموظفة وأدخلي الكود الوظيفي (4 أرقام) يدوياً ليصبح جاهزاً لتسجيل الدخول فوراً.</p>
 
         <div class="space-y-2.5 pt-2 border-t border-stone-800">
-          <label class="block text-xs text-stone-300">اختيار الموظفة (من المسجلات تلقائياً)</label>
+          <input id="adminAddName" type="text" placeholder="الاسم الكامل للموظفة"
+            class="w-full bg-stone-950 border gold-border rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500" />
+          <div class="grid grid-cols-2 gap-2">
+            <select id="adminAddRole" class="w-full bg-stone-950 border gold-border rounded-xl px-3 py-2.5 text-sm text-white">
+              <option value="المشرفين">المشرفين</option>
+              <option value="المدرسين" selected>المدرسين</option>
+              <option value="العاملين (الناني)">العاملين (الناني)</option>
+            </select>
+            <input id="adminAddBranch" type="text" value="الفرع الرئيسي - رياض الجنة"
+              class="w-full bg-stone-950 border gold-border rounded-xl px-3 py-2.5 text-xs text-white" />
+          </div>
+          <input id="adminAddCode" type="text" maxlength="4" inputmode="numeric" placeholder="أدخلي الكود الوظيفي (4 أرقام)"
+            class="w-full bg-stone-950 border gold-border rounded-xl px-3 py-2.5 text-center tracking-widest font-bold text-white" />
+          <button onclick="adminAddEmployee()" class="w-full bg-emerald-800 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-sm transition">
+            ✅ إضافة وتفعيل الكود الوظيفي
+          </button>
+          <div id="adminCreatedCodeBox" class="hidden p-3 rounded-xl bg-emerald-950/50 border border-emerald-700/60 text-center text-xs text-emerald-300"></div>
+        </div>
+      </div>
+
+      <!-- Send/Edit Personal Schedule Card -->
+      <div id="adminScheduleFormCard" class="card-bg border border-amber-700/40 rounded-3xl p-5 space-y-3">
+        <h3 class="font-bold text-base text-amber-300">⚙️ تحديد وإرسال موعد الدوام</h3>
+        <div class="space-y-2.5 pt-2 border-t border-stone-800">
+          <label class="block text-xs text-stone-300">اختيار الموظفة</label>
           <select id="adminEmpSelect" onchange="fillSelectedEmployeeSchedule()" class="w-full bg-stone-950 border gold-border rounded-xl px-3 py-2.5 text-sm text-white">
             <option value="">-- اختاري الموظفة --</option>
           </select>
@@ -382,12 +419,13 @@
 
           <input id="adminShiftNote" type="text" placeholder="ملاحظة أو تنبيه للموظفة (اختياري)" class="w-full bg-stone-950 border gold-border rounded-xl px-3 py-2 text-xs text-white" />
 
-          <button onclick="sendPersonalSchedule()" class="w-full bg-emerald-800 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-sm transition">
+          <button onclick="sendPersonalSchedule()" class="w-full bg-amber-800 hover:bg-amber-700 text-white font-bold py-2.5 rounded-xl text-sm transition">
             📩 إرسال / تحديث موعد الدوام للموظفة
           </button>
         </div>
       </div>
 
+      <!-- Employee List Card -->
       <div class="card-bg border gold-border rounded-3xl p-4 space-y-3">
         <div class="flex items-center justify-between">
           <h4 class="font-bold text-sm text-stone-100">الموظفات المسجلات وسجل التأخير</h4>
@@ -439,6 +477,7 @@
 
   <script>
     const ADMIN_CODE = '0001';
+    const SUPER_ADMIN_CODE = '0002';
     const MIN_BRIGHTNESS = 45;
     let currentUser = null;
     let shiftTimerInterval = null;
@@ -446,6 +485,7 @@
     let activeStream = null;
     let enrollAngleIndex = 0;
     let pendingRegData = null;
+    let pendingConfirmAction = null;
 
     const angles = [
       { id: 'badgeFront', label: 'انظري مباشرة إلى الكاميرا (الأمام)' },
@@ -453,9 +493,7 @@
       { id: 'badgeLeft', label: 'أديري وجهك قليلاً لليسار' }
     ];
 
-    function todayKey() {
-      return new Date().toISOString().split('T')[0];
-    }
+    function todayKey() { return new Date().toISOString().split('T')[0]; }
     function monthKey() {
       const d = new Date();
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
@@ -468,33 +506,35 @@
       setTimeout(() => t.classList.add('hidden'), 3200);
     }
 
-    function getEmployees() {
-      return JSON.parse(localStorage.getItem('riyad_employees') || '{}');
+    function openConfirmModal(message, onConfirm) {
+      document.getElementById('confirmMessage').textContent = message;
+      pendingConfirmAction = onConfirm;
+      document.getElementById('confirmModal').classList.remove('hidden');
+      document.getElementById('confirmYesBtn').onclick = () => {
+        if (pendingConfirmAction) pendingConfirmAction();
+        closeConfirmModal();
+      };
     }
-    function saveEmployees(emps) {
-      localStorage.setItem('riyad_employees', JSON.stringify(emps));
-    }
-
-    function getAdminPassword() {
-      return localStorage.getItem('riyad_admin_pass_0001') || '';
-    }
-    function setAdminPassword(pass) {
-      localStorage.setItem('riyad_admin_pass_0001', pass);
-    }
-
-    function getSchedules() {
-      return JSON.parse(localStorage.getItem('riyad_schedules') || '{}');
-    }
-    function saveSchedules(s) {
-      localStorage.setItem('riyad_schedules', JSON.stringify(s));
+    function closeConfirmModal() {
+      document.getElementById('confirmModal').classList.add('hidden');
+      pendingConfirmAction = null;
     }
 
-    function getDelays() {
-      return JSON.parse(localStorage.getItem('riyad_delays') || '{}');
-    }
-    function saveDelays(d) {
-      localStorage.setItem('riyad_delays', JSON.stringify(d));
-    }
+    function getEmployees() { return JSON.parse(localStorage.getItem('riyad_employees') || '{}'); }
+    function saveEmployees(emps) { localStorage.setItem('riyad_employees', JSON.stringify(emps)); }
+
+    function getAdminPassword() { return localStorage.getItem('riyad_admin_pass_0001') || ''; }
+    function setAdminPassword(pass) { localStorage.setItem('riyad_admin_pass_0001', pass); }
+
+    function saveActiveSession(user) { localStorage.setItem('riyad_active_session', JSON.stringify(user)); }
+    function getActiveSession() { return JSON.parse(localStorage.getItem('riyad_active_session') || 'null'); }
+    function clearActiveSession() { localStorage.removeItem('riyad_active_session'); }
+
+    function getSchedules() { return JSON.parse(localStorage.getItem('riyad_schedules') || '{}'); }
+    function saveSchedules(s) { localStorage.setItem('riyad_schedules', JSON.stringify(s)); }
+
+    function getDelays() { return JSON.parse(localStorage.getItem('riyad_delays') || '{}'); }
+    function saveDelays(d) { localStorage.setItem('riyad_delays', JSON.stringify(d)); }
     function recordDelayMinutes(code, minutes) {
       if (minutes <= 0) return;
       const delays = getDelays();
@@ -511,17 +551,10 @@
 
     function loadShiftState(code) {
       return JSON.parse(localStorage.getItem(getShiftKey(code)) || 'null') || {
-        active: false,
-        accumulatedMs: 0,
-        lastResumeAt: null,
-        onBreak: false,
-        breakLabel: '',
-        breakEndAt: null
+        active: false, accumulatedMs: 0, lastResumeAt: null, onBreak: false, breakLabel: '', breakEndAt: null
       };
     }
-    function saveShiftState(code, state) {
-      localStorage.setItem(getShiftKey(code), JSON.stringify(state));
-    }
+    function saveShiftState(code, state) { localStorage.setItem(getShiftKey(code), JSON.stringify(state)); }
 
     function formatHMS(ms) {
       const total = Math.max(0, Math.floor(ms / 1000));
@@ -530,7 +563,6 @@
       const s = String(total % 60).padStart(2, '0');
       return `${h}:${m}:${s}`;
     }
-
     function formatMS(ms) {
       const total = Math.max(0, Math.floor(ms / 1000));
       const m = String(Math.floor(total / 60)).padStart(2, '0');
@@ -539,7 +571,7 @@
     }
 
     function isAdminUser(user) {
-      return user && user.code === ADMIN_CODE;
+      return user && (user.code === ADMIN_CODE || user.code === SUPER_ADMIN_CODE);
     }
 
     function handleCodeInput() {
@@ -552,10 +584,10 @@
         wrap.classList.remove('hidden');
         const savedPass = getAdminPassword();
         if (!savedPass) {
-          hint.textContent = 'أول دخول للإداري (0001): اختاري كلمة المرور الشخصية بنفسك (4 أحرف أو أكثر).';
+          hint.textContent = 'أول دخول للإداري (0001): اختاري كلمة المرور الشخصية مرة واحدة فقط.';
           confirmInput.classList.remove('hidden');
         } else {
-          hint.textContent = 'دخول الإداري (0001): أدخلي كلمة المرور الخاصة بكِ.';
+          hint.textContent = 'دخول الإداري (0001): أدخلي كلمة المرور المحفوظة.';
           confirmInput.classList.add('hidden');
         }
       } else {
@@ -571,6 +603,13 @@
       if (!/^\d{4}$/.test(code)) {
         err.textContent = 'يرجى إدخال كود وظيفي مكون من 4 أرقام.';
         err.classList.remove('hidden');
+        return;
+      }
+
+      if (code === SUPER_ADMIN_CODE) {
+        currentUser = { code: SUPER_ADMIN_CODE, name: 'الإدارة العليا', role: 'مدير عام', branch: 'حضانة رياض الجنة' };
+        saveActiveSession(currentUser);
+        enterApp();
         return;
       }
 
@@ -598,23 +637,20 @@
           return;
         }
 
-        currentUser = {
-          code: ADMIN_CODE,
-          name: 'الإدارة العامة',
-          role: 'إداري',
-          branch: 'حضانة رياض الجنة'
-        };
+        currentUser = { code: ADMIN_CODE, name: 'الإدارة العامة', role: 'إداري', branch: 'حضانة رياض الجنة' };
+        saveActiveSession(currentUser);
         enterApp();
         return;
       }
 
       const emps = getEmployees();
       if (!emps[code]) {
-        err.textContent = 'الكود الوظيفي غير مسجل. اضغطي على "تسجيل موظفة جديدة".';
+        err.textContent = 'الكود الوظيفي غير مسجل أو تم إيقافه.';
         err.classList.remove('hidden');
         return;
       }
       currentUser = emps[code];
+      saveActiveSession(currentUser);
       enterApp();
     }
 
@@ -651,10 +687,7 @@
 
     function updatePersonalScheduleCard() {
       const card = document.getElementById('personalScheduleCard');
-      if (isAdminUser(currentUser)) {
-        card.classList.add('hidden');
-        return;
-      }
+      if (isAdminUser(currentUser)) { card.classList.add('hidden'); return; }
       card.classList.remove('hidden');
       const sched = getSchedules()[currentUser.code];
       const textEl = document.getElementById('personalScheduleText');
@@ -669,6 +702,7 @@
     }
 
     function logout() {
+      clearActiveSession();
       currentUser = null;
       stopCamera();
       if (shiftTimerInterval) clearInterval(shiftTimerInterval);
@@ -680,9 +714,7 @@
       document.getElementById('adminPasswordConfirm').value = '';
     }
 
-    function toggleMenu() {
-      document.getElementById('sideMenu').classList.toggle('hidden');
-    }
+    function toggleMenu() { document.getElementById('sideMenu').classList.toggle('hidden'); }
 
     function switchTab(tab) {
       ['home', 'attendance', 'training', 'admin', 'leaves', 'profile'].forEach(t => {
@@ -705,9 +737,7 @@
 
       if (!state.active) {
         document.getElementById('liveTimer').textContent = formatHMS(state.accumulatedMs || 0);
-        document.getElementById('attStatusText').textContent = state.accumulatedMs > 0
-          ? 'تم إنهاء الدوام لليوم'
-          : 'لم يتم تسجيل الدخول بعد اليوم';
+        document.getElementById('attStatusText').textContent = state.accumulatedMs > 0 ? 'تم إنهاء الدوام لليوم' : 'لم يتم تسجيل الدخول بعد اليوم';
         breakBox.classList.add('hidden');
         breakButtons.classList.remove('hidden');
         return;
@@ -747,8 +777,7 @@
 
     function addLog(label) {
       if (!currentUser) return;
-      const now = new Date();
-      const timeStr = now.toLocaleTimeString('ar-AE');
+      const timeStr = new Date().toLocaleTimeString('ar-AE');
       const logs = JSON.parse(localStorage.getItem(getLogsKey(currentUser.code)) || '[]');
       logs.unshift({ label, timeStr });
       localStorage.setItem(getLogsKey(currentUser.code), JSON.stringify(logs.slice(0, 30)));
@@ -809,15 +838,12 @@
       });
       await new Promise(r => setTimeout(r, 450));
 
-      canvas.width = 64;
-      canvas.height = 48;
+      canvas.width = 64; canvas.height = 48;
       const ctx = canvas.getContext('2d');
       ctx.drawImage(video, 0, 0, 64, 48);
       const data = ctx.getImageData(0, 0, 64, 48).data;
       let sum = 0;
-      for (let i = 0; i < data.length; i += 4) {
-        sum += (0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]);
-      }
+      for (let i = 0; i < data.length; i += 4) sum += (0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]);
       const avg = sum / (64 * 48);
       if (avg < MIN_BRIGHTNESS) {
         stopCamera();
@@ -830,11 +856,8 @@
       if (!window.PublicKeyCredential) {
         throw new Error('متصفحك لا يدعم التحقق البيومتري (WebAuthn).');
       }
-      const challenge = new Uint8Array(32);
-      crypto.getRandomValues(challenge);
-      const userId = new Uint8Array(16);
-      crypto.getRandomValues(userId);
-
+      const challenge = new Uint8Array(32); crypto.getRandomValues(challenge);
+      const userId = new Uint8Array(16); crypto.getRandomValues(userId);
       await navigator.credentials.create({
         publicKey: {
           challenge,
@@ -854,83 +877,51 @@
         executeAttendanceAction(action, breakLabel, breakMinutes);
         return;
       }
-
       const scanLine = document.getElementById('attScanLine');
       scanLine.classList.remove('hidden');
       showBioAlert('جاري فحص الإضاءة وطلب البصمة البيومترية...', 'info');
       try {
         await checkFrameBrightness();
         await verifyWebAuthnBiometric();
-        stopCamera();
-        scanLine.classList.add('hidden');
+        stopCamera(); scanLine.classList.add('hidden');
         executeAttendanceAction(action, breakLabel, breakMinutes);
       } catch (err) {
-        stopCamera();
-        scanLine.classList.add('hidden');
+        stopCamera(); scanLine.classList.add('hidden');
         showBioAlert(err.message || 'فشل التحقق البيومتري. لم يتم تسجيل الحركة.', 'error');
       }
     }
 
     function executeAttendanceAction(action, breakLabel, breakMinutes) {
       const state = loadShiftState(currentUser.code);
-
       if (action === 'in') {
-        if (state.active) {
-          showBioAlert('الوردية قيد التشغيل بالفعل.', 'info');
-          return;
-        }
-        state.active = true;
-        state.accumulatedMs = 0;
-        state.lastResumeAt = Date.now();
-        state.onBreak = false;
-        state.breakLabel = '';
-        state.breakEndAt = null;
+        if (state.active) { showBioAlert('الوردية قيد التشغيل بالفعل.', 'info'); return; }
+        state.active = true; state.accumulatedMs = 0; state.lastResumeAt = Date.now();
+        state.onBreak = false; state.breakLabel = ''; state.breakEndAt = null;
         saveShiftState(currentUser.code, state);
 
-        // Calculate check-in delay vs personal schedule
         const sched = getSchedules()[currentUser.code];
         let delayNote = '';
         if (sched && sched.start) {
           const [sh, sm] = sched.start.split(':').map(Number);
-          const scheduledTime = new Date();
-          scheduledTime.setHours(sh, sm, 0, 0);
+          const scheduledTime = new Date(); scheduledTime.setHours(sh, sm, 0, 0);
           const diffMin = Math.floor((Date.now() - scheduledTime.getTime()) / 60000);
-          if (diffMin > 0) {
-            recordDelayMinutes(currentUser.code, diffMin);
-            delayNote = ` (تأخير ${diffMin} د)`;
-          }
+          if (diffMin > 0) { recordDelayMinutes(currentUser.code, diffMin); delayNote = ` (تأخير ${diffMin} د)`; }
         }
         addLog(`🟢 بداية الدوام${delayNote}`);
         showBioAlert(`تم تسجيل بداية الدوام بنجاح${delayNote}.`, 'success');
       } else if (action === 'out') {
-        if (!state.active) {
-          showBioAlert('لا توجد وردية نشطة حالياً.', 'info');
-          return;
-        }
-        if (!state.onBreak && state.lastResumeAt) {
-          state.accumulatedMs += (Date.now() - state.lastResumeAt);
-        }
-        state.active = false;
-        state.onBreak = false;
-        state.lastResumeAt = null;
-        state.breakLabel = '';
-        state.breakEndAt = null;
+        if (!state.active) { showBioAlert('لا توجد وردية نشطة حالياً.', 'info'); return; }
+        if (!state.onBreak && state.lastResumeAt) state.accumulatedMs += (Date.now() - state.lastResumeAt);
+        state.active = false; state.onBreak = false; state.lastResumeAt = null;
+        state.breakLabel = ''; state.breakEndAt = null;
         saveShiftState(currentUser.code, state);
         addLog('🔴 نهاية الدوام');
         showBioAlert('تم تسجيل نهاية الدوام بنجاح.', 'success');
       } else if (action === 'break') {
-        if (!state.active) {
-          showBioAlert('سجّلي بداية الدوام أولاً قبل بدء الاستراحة.', 'error');
-          return;
-        }
-        if (state.onBreak) {
-          showBioAlert('أنتِ بالفعل في استراحة حالياً.', 'info');
-          return;
-        }
+        if (!state.active) { showBioAlert('سجّلي بداية الدوام أولاً قبل بدء الاستراحة.', 'error'); return; }
+        if (state.onBreak) { showBioAlert('أنتِ بالفعل في استراحة حالياً.', 'info'); return; }
         state.accumulatedMs += (Date.now() - state.lastResumeAt);
-        state.lastResumeAt = null;
-        state.onBreak = true;
-        state.breakLabel = breakLabel;
+        state.lastResumeAt = null; state.onBreak = true; state.breakLabel = breakLabel;
         state.breakEndAt = Date.now() + breakMinutes * 60 * 1000;
         saveShiftState(currentUser.code, state);
         addLog(`⏸ بدء ${breakLabel} (${breakMinutes} د)`);
@@ -941,24 +932,64 @@
         let delayNote = '';
         if (state.breakEndAt && Date.now() > state.breakEndAt) {
           const lateMin = Math.floor((Date.now() - state.breakEndAt) / 60000);
-          if (lateMin > 0) {
-            recordDelayMinutes(currentUser.code, lateMin);
-            delayNote = ` (تأخير ${lateMin} د)`;
-          }
+          if (lateMin > 0) { recordDelayMinutes(currentUser.code, lateMin); delayNote = ` (تأخير ${lateMin} د)`; }
         }
-        state.onBreak = false;
-        state.breakLabel = '';
-        state.breakEndAt = null;
-        state.lastResumeAt = Date.now();
+        state.onBreak = false; state.breakLabel = ''; state.breakEndAt = null; state.lastResumeAt = Date.now();
         saveShiftState(currentUser.code, state);
         addLog(`▶️ العودة من ${finishedLabel}${delayNote}`);
         showBioAlert(`تم إنهاء الاستراحة واستئناف عدّاد العمل${delayNote}.`, 'success');
       }
-
       syncTimersWithStorage();
     }
 
-    // Admin Panel Functions
+    // Admin Employee Management
+    function adminAddEmployee() {
+      const name = document.getElementById('adminAddName').value.trim();
+      const role = document.getElementById('adminAddRole').value;
+      const branch = document.getElementById('adminAddBranch').value.trim() || 'الفرع الرئيسي - رياض الجنة';
+      const code = document.getElementById('adminAddCode').value.trim();
+      const emps = getEmployees();
+
+      if (!name || !/^\d{4}$/.test(code)) {
+        showToast('أدخلي الاسم الكامل وكوداً من 4 أرقام.');
+        return;
+      }
+      if (code === ADMIN_CODE || code === SUPER_ADMIN_CODE) {
+        showToast('الأكواد 0001 و 0002 مخصّصة للإدارة فقط.');
+        return;
+      }
+      if (emps[code]) {
+        showToast('هذا الكود مستخدم بالفعل.');
+        return;
+      }
+
+      emps[code] = { code, name, role, branch, faceEnrolled: true };
+      saveEmployees(emps);
+      document.getElementById('adminAddName').value = '';
+      document.getElementById('adminAddCode').value = '';
+      const box = document.getElementById('adminCreatedCodeBox');
+      box.innerHTML = `تم تفعيل حساب <strong>${name}</strong> بنجاح.<br>الكود الوظيفي: <span class="font-mono font-bold text-white text-sm">${code}</span>`;
+      box.classList.remove('hidden');
+      renderAdminPanel();
+      showToast(`تم تفعيل الكود ${code} للموظفة ${name}.`);
+    }
+
+    function requestDeleteEmployee(code) {
+      const emps = getEmployees();
+      const emp = emps[code];
+      if (!emp) return;
+      openConfirmModal(`هل أنت متأكد من حذف الموظفة "${emp.name}" (كود ${code}) وكافة سجلاتها؟`, () => {
+        delete emps[code];
+        saveEmployees(emps);
+        const schedules = getSchedules(); delete schedules[code]; saveSchedules(schedules);
+        const delays = getDelays(); delete delays[code]; saveDelays(delays);
+        localStorage.removeItem(getShiftKey(code));
+        localStorage.removeItem(getLogsKey(code));
+        renderAdminPanel();
+        showToast(`تم حذف الموظفة ${emp.name} بنجاح.`);
+      });
+    }
+
     function renderAdminPanel() {
       document.getElementById('adminMonthLabel').textContent = `شهر: ${monthKey()}`;
       const emps = getEmployees();
@@ -974,7 +1005,7 @@
       if (codes.includes(prevSelected)) select.value = prevSelected;
 
       if (!codes.length) {
-        list.innerHTML = '<p class="text-stone-500 text-center py-4">لا توجد موظفات مسجلات بعد. ستظهر بياناتهن هنا تلقائياً عند التسجيل.</p>';
+        list.innerHTML = '<p class="text-stone-500 text-center py-4">لا توجد موظفات مسجلات بعد.</p>';
         return;
       }
 
@@ -998,12 +1029,15 @@
               <span class="font-mono text-amber-300 text-[11px]">كود: ${code}</span>
             </div>
             <div class="text-[11px] text-stone-400">${emp.role} • ${emp.branch}</div>
-            <div class="flex items-center justify-between gap-2">
-              <div class="text-[11px] text-emerald-400">
-                الموعد: ${sched && sched.start ? `${sched.start} - ${sched.end}` : 'غير محدد بعد'}
-              </div>
-              <button onclick="quickEditSchedule('${code}')" class="px-2.5 py-1 rounded-lg bg-amber-950/60 hover:bg-amber-900/60 border border-amber-700/50 text-amber-300 text-[11px] font-bold transition">
+            <div class="text-[11px] text-emerald-400">
+              الموعد: ${sched && sched.start ? `${sched.start} - ${sched.end}` : 'غير محدد بعد'}
+            </div>
+            <div class="flex items-center gap-2 pt-0.5">
+              <button onclick="quickEditSchedule('${code}')" class="flex-1 px-2.5 py-1.5 rounded-lg bg-amber-950/60 hover:bg-amber-900/60 border border-amber-700/50 text-amber-300 text-[11px] font-bold transition">
                 ✏️ تعديل / إرسال الدوام
+              </button>
+              <button onclick="requestDeleteEmployee('${code}')" class="px-2.5 py-1.5 rounded-lg bg-red-950/50 hover:bg-red-900/60 border border-red-800/50 text-red-300 text-[11px] font-bold transition">
+                🗑️ حذف
               </button>
             </div>
             <div class="grid grid-cols-3 gap-1.5 pt-1 text-center text-[11px]">
@@ -1017,8 +1051,7 @@
     }
 
     function quickEditSchedule(code) {
-      const select = document.getElementById('adminEmpSelect');
-      select.value = code;
+      document.getElementById('adminEmpSelect').value = code;
       fillSelectedEmployeeSchedule();
       document.getElementById('adminScheduleFormCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
@@ -1076,8 +1109,8 @@
         err.classList.remove('hidden');
         return;
       }
-      if (code === ADMIN_CODE) {
-        err.textContent = 'الكود 0001 مخصّص للإداري فقط.';
+      if (code === ADMIN_CODE || code === SUPER_ADMIN_CODE) {
+        err.textContent = 'الأكواد 0001 و 0002 مخصّصة للإدارة فقط.';
         err.classList.remove('hidden');
         return;
       }
@@ -1129,9 +1162,7 @@
       document.getElementById('loginCode').value = pendingRegData.code;
       closeRegisterModal();
       showToast(`تم تسجيل ${pendingRegData.name} بنجاح!`);
-      if (currentUser && isAdminUser(currentUser)) {
-        renderAdminPanel();
-      }
+      if (currentUser && isAdminUser(currentUser)) renderAdminPanel();
     }
 
     function submitLeave() {
@@ -1159,6 +1190,24 @@
         renderAdminPanel();
       } else if (!isAdminUser(currentUser) && e.key === 'riyad_schedules') {
         updatePersonalScheduleCard();
+      }
+    });
+
+    // Auto-restore active session on page load
+    window.addEventListener('DOMContentLoaded', () => {
+      const savedSession = getActiveSession();
+      if (!savedSession) return;
+      if (savedSession.code === ADMIN_CODE || savedSession.code === SUPER_ADMIN_CODE) {
+        currentUser = savedSession;
+        enterApp();
+      } else {
+        const emps = getEmployees();
+        if (emps[savedSession.code]) {
+          currentUser = emps[savedSession.code];
+          enterApp();
+        } else {
+          clearActiveSession();
+        }
       }
     });
   </script>
